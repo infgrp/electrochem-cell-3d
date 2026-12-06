@@ -119,10 +119,10 @@ const TABS = {
       ${stagesCard()}
       <section class="card"><h3>두 전극에서 일어나는 일</h3><table class="cmp" id="dtab"><tr><th></th><th>아연판</th><th>구리판</th></tr>
         <tr data-s="0"><td>전극 이름</td><td>산화 전극, (−)극</td><td>환원 전극, (+)극</td></tr>
-        <tr data-s="1"><td>반응</td><td>$\text{Zn} \to \text{Zn}^{2+} + 2e^-$</td><td>$\text{Cu}^{2+} + 2e^- \to \text{Cu}$</td></tr>
-        <tr data-s="2"><td>염다리에서 오는 이온</td><td>$\text{NO}_3^-$</td><td>$\text{K}^+$</td></tr>
+        <tr data-s="1"><td>반응</td><td>$\\text{Zn} \\to \\text{Zn}^{2+} + 2e^-$</td><td>$\\text{Cu}^{2+} + 2e^- \\to \\text{Cu}$</td></tr>
+        <tr data-s="2"><td>염다리에서 오는 이온</td><td>$\\text{NO}_3^-$</td><td>$\\text{K}^+$</td></tr>
         <tr data-s="3"><td>질량</td><td>줄어든다 (−3.27 g)</td><td>늘어난다 (+3.18 g)</td></tr>
-        <tr data-s="3"><td>용액</td><td>$\text{Zn}^{2+}$ 1 → 1.5 M</td><td>$\text{Cu}^{2+}$ 1 → 0.5 M (색이 옅어짐)</td></tr></table></section>
+        <tr data-s="3"><td>용액</td><td>$\\text{Zn}^{2+}$ 1 → 1.5 M</td><td>$\\text{Cu}^{2+}$ 1 → 0.5 M (색이 옅어짐)</td></tr></table></section>
       ${eqCard("식", [[H`\text{Zn} + \text{Cu}^{2+} \to \text{Zn}^{2+} + \text{Cu}`, "전체 반응: 두 반쪽 반응을 더하면 전자가 지워진다"], [H`E^\circ_{\text{전지}} = E^\circ_{(+)} - E^\circ_{(-)} = 0.34 - (-0.76) = 1.10\ \text{V}`, "표준 환원 전위의 차"], [H`\Delta m = \frac{Q}{zF}\,M`, "Q: 전하량, z: 이온의 전하, F = 96500 C/mol, M: 몰 질량"]])}
       <section class="card"><h3>관련된 사실</h3>
         ${fact("다니엘 전지 (1836)", "영국의 화학자 다니엘은 볼타 전지의 전압이 금방 떨어지는 문제(분극)를 해결하려고 두 용액을 나눈 전지를 만들었다. 전압이 오래 일정해 초기 전신(電信)의 전원으로 널리 쓰였다.")}
@@ -158,8 +158,8 @@ const TABS = {
       ${gCard(400, "볼타 전지의 전압은 전극 표면과 전류에 따라 달라 그래프의 값은 어림값이다.")}
       ${stagesCard()}
       <section class="card"><h3>볼타 전지와 다니엘 전지</h3><table class="cmp" id="vtab"><tr><th></th><th>볼타 전지</th><th>다니엘 전지</th></tr>
-        <tr data-s="1"><td>(−)극</td><td>$\text{Zn} \to \text{Zn}^{2+} + 2e^-$</td><td>$\text{Zn} \to \text{Zn}^{2+} + 2e^-$</td></tr>
-        <tr data-s="1"><td>(+)극</td><td>$2\text{H}^+ + 2e^- \to \text{H}_2$ (기체)</td><td>$\text{Cu}^{2+} + 2e^- \to \text{Cu}$ (고체)</td></tr>
+        <tr data-s="1"><td>(−)극</td><td>$\\text{Zn} \\to \\text{Zn}^{2+} + 2e^-$</td><td>$\\text{Zn} \\to \\text{Zn}^{2+} + 2e^-$</td></tr>
+        <tr data-s="1"><td>(+)극</td><td>$2\\text{H}^+ + 2e^- \\to \\text{H}_2$ (기체)</td><td>$\\text{Cu}^{2+} + 2e^- \\to \\text{Cu}$ (고체)</td></tr>
         <tr data-s="2"><td>분극</td><td>일어난다</td><td>거의 없다</td></tr>
         <tr data-s="4"><td>용액</td><td>한 용액(묽은 황산)</td><td>두 용액 + 염다리</td></tr>
         <tr data-s="4"><td>전압</td><td>처음 약 1 V, 곧 떨어진다</td><td>1.10 V, 오래 유지</td></tr></table></section>
