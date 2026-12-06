@@ -75,7 +75,7 @@ function stepDive(dt) {
 function miCount(t) { const i = stageIdx(t), tau = t - ST_MI[i].t0, z = ST_MI[i].z; let n = 0; if (z === "zn" || z === "cu") for (let e = 0; e < 18; e++) if (tau >= 2.4 + e * (z === "cu" ? 0.4 : 0.5) + (z === "cu" ? 2.6 : 0)) n++; return { z, n }; }
 function updMicro(t, dt) {
   WT += dt; stepDive(dt); const C = NMi.C, i = stageIdx(t), st = ST_MI[i], tau = t - st.t0;
-  NMi.z = st.z; const mic = st.z && st.z !== "wire" ? 1 - smooth(5.2, 9, camera.radius) : 0; NMi.mic = mic;
+  NMi.z = st.z; const mic = st.z && st.z !== "wire" ? 1 - smooth(6.5, 15, camera.radius) : 0; NMi.mic = mic;
   cellAnim(C, { on: 1, sw: 1, dir: 1, br: 0, bulb: 0.55, Vtxt: "1.10 V", showCur: false, bridgeIons: mic < 0.3, ions: mic < 0.3, sp: 1.2 }, t);
   C.gel.alpha = st.z === "br" ? lerp(0.3, 0.09, mic) : 0.3 * (1 - mic); C.fadeM.forEach((m) => m.setEnabled(mic < 0.85)); C.lqL.fade(1 - mic); C.lqR.fade(1 - mic);
   // 아연 표면

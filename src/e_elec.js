@@ -36,7 +36,9 @@ function setupE(key) {
     const sh = B.MeshBuilder.CreateCylinder("cuSh", { diameter: 0.66, height: YL - (PLY - 4) - 0.1, tessellation: 40, subdivisions: 30, updatable: true }, scene);
     const p = sh.getVerticesData(B.VertexBuffer.PositionKind); for (let k = 0; k < p.length; k += 3) { const a = Math.atan2(p[k + 2], p[k]), r = Math.hypot(p[k], p[k + 2]); if (r < 0.01) continue; const f = 1 + 0.12 * vnoise(a * 3 + 9, p[k + 1] * 4, 3) + 0.08 * vnoise(a * 9, p[k + 1] * 11, 4); p[k] *= f; p[k + 2] *= f; }
     sh.updateVerticesData(B.VertexBuffer.PositionKind, p); const nr = []; B.VertexData.ComputeNormals(p, sh.getIndices(), nr); sh.updateVerticesData(B.VertexBuffer.NormalKind, nr);
-    sh.position.set(-EX, (YL + PLY - 4) / 2 - 0.05, 0); NE.shM = solidMat("#d0602a", { e: 0.42, s: 0.55, p: 30, a: 0.999 }); NE.shM.alpha = 0; sh.material = NE.shM; sh.metadata = { info: INFO.cuDep }; noGlow(sh); o.push(sh); NE.sh = sh;
+    sh.position.set(-EX, (YL + PLY - 4) / 2 - 0.05, 0); NE.shM = solidMat("#e06a2c", { e: 0.6, s: 0.7, p: 30, a: 0.999 }); NE.shM.alpha = 0; sh.material = NE.shM;
+    // 푸른 용액에 가려 구리 색이 흐려지지 않도록: 용액을 먼저 그리고(깊이 기록 없이) 그 뒤에 구리 껍질을 그린다
+    NE.lq.m.alphaIndex = 1; NE.lq.s.alphaIndex = 1; NE.lq.mat.disableDepthWrite = true; NE.lq.mat2.disableDepthWrite = true; sh.alphaIndex = 5; sh.metadata = { info: INFO.cuDep }; noGlow(sh); o.push(sh); NE.sh = sh;
     NE.ps = supply(v3(0, WY + 0.6, 0), INFO.supply, o);
     const top = PLY + 4;
     NE.wN = [NE.ps.pN, v3(NE.ps.pN.x, NE.ps.pN.y - 0.2, -1.35), v3(-EX, WY - 1.2, -0.4), v3(-EX, top, 0)]; NE.wP = [v3(EX, top, 0), v3(EX, WY - 1.2, -0.4), v3(NE.ps.pP.x, NE.ps.pP.y - 0.2, -1.35), NE.ps.pP];
@@ -84,7 +86,7 @@ function updElec(t, dt) {
   NE.ps.set(on ? r.I.toFixed(2) + " A" : "0.00 A");
   NE.fN.set(WT * sp, on); NE.fP.set(WT * sp, on);   // 전자: (−)단자 → (−)극, (+)극 → (+)단자
   if (key === "cu") {
-    const m = (ne / 2) * 63.55, k = clamp(m / 0.296); NE.shM.alpha = clamp(k * 2.2); NE.sh.setEnabled(k > 0.003); const sc = 1 + 0.12 * k; NE.sh.scaling.set(sc, 1, sc);
+    const m = (ne / 2) * 63.55, k = clamp(m / 0.296); NE.shM.alpha = Math.min(0.999, clamp(k * 2.2)); NE.sh.setEnabled(k > 0.003); const sc = 1 + 0.12 * k; NE.sh.scaling.set(sc, 1, sc);   // alpha가 1이 되면 불투명 단계로 넘어가 용액 밑에 그려지므로 0.999로 둔다
     NE.lq.set(mixC("#8fd2dc", "#16a6b6", 1 - 0.19 * k), 0.58 - 0.1 * k);   // Cu²⁺ 가 줄어 푸른빛이 조금 옅어진다
     for (let q = 0; q < 70; q++) { if (!run) { NE.bub.hide(q); continue; } const p = frac(hsh(q, 1) + WT * (0.45 + 0.3 * hsh(q, 2))), y0 = YB + 0.4 + hsh(q, 3) * (YL - YB - 1.0), a = hsh(q, 4) * 6.28, rr0 = 0.34 + 0.25 * p; NE.bub.put(q, v3(EX + rr0 * Math.cos(a) + 0.06 * Math.sin(WT * 5 + q), lerp(y0, YL - 0.1, p), rr0 * Math.sin(a)), 0.05 + 0.05 * hsh(q, 5) + 0.04 * p); }
     NE.bub.flush();
