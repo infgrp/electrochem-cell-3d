@@ -33,7 +33,7 @@ function cyl(d, h, pos, mat, info, o = {}) { const m = B.MeshBuilder.CreateCylin
 function vcMat(e = 0.25) { const m = keep(new B.StandardMaterial("vc", scene)); m.diffuseColor = C3.White(); m.emissiveColor = new C3(e, e, e); m.specularColor = new C3(0.25, 0.25, 0.25); return m; }   // 색 = 인스턴스 색(빛을 받는 재질)
 function glassMat() { const m = keep(new B.StandardMaterial("gls", scene)); m.diffuseColor = C3.FromHexString("#9fc8e8"); m.emissiveColor = C3.FromHexString("#0b1a2a"); m.specularColor = new C3(0.9, 0.9, 0.9); m.specularPower = 90; m.alpha = 0.1; m.backFaceCulling = false; m.disableDepthWrite = true;
   const ef = new B.FresnelParameters(); ef.bias = 0.1; ef.power = 2.5; ef.leftColor = C3.FromHexString("#5d8fb8"); ef.rightColor = C3.Black(); m.emissiveFresnelParameters = ef;
-  const of = new B.FresnelParameters(); of.bias = 0.15; of.power = 2.2; of.leftColor = new C3(0.75, 0.75, 0.75); of.rightColor = new C3(0.08, 0.08, 0.08); m.opacityFresnelParameters = of; return m; }
+  const of = new B.FresnelParameters(); of.bias = 0.05; of.power = 3.0; of.leftColor = new C3(0.5, 0.5, 0.5); of.rightColor = new C3(0.02, 0.02, 0.02); m.opacityFresnelParameters = of; return m; }
 const noGlow = (m) => { if (glow) glow.addExcludedMesh(m); return m; };
 function setGlow() { if (glow) { glow.intensity = 0.55; } }
 const wire = (path, r, mat, info) => tube(path, () => r, mat, info, 10);
@@ -82,7 +82,7 @@ class Balls {   // 얇은 인스턴스 공 묶음: 하나하나 위치·반지�
 }
 function dropObjs(list) {   // 단계가 바뀔 때 만든 것들을 재질·텍스처까지 함께 지운다
   const gone = new Set();
-  (list || []).forEach((o) => { if (!o) return; const m = o.d ? o.d.m : o.m || o; if (o.mat) gone.add(o.mat); if (m.material) gone.add(m.material); gone.add(m); });
+  (list || []).forEach((o) => { if (!o) return; const m = o.d ? o.d.m : o.m || o; if (o.mat) gone.add(o.mat); if (o.mat2) gone.add(o.mat2); if (m.material) gone.add(m.material); gone.add(m); });
   gone.forEach((x) => { try { x.dispose(); } catch (e) { /* 무시 */ } }); TRASH = TRASH.filter((x) => !gone.has(x));
 }
 function clearTagsOf(list) { (list || []).forEach((t) => { t.el.remove(); tags = tags.filter((x) => x !== t); }); }
@@ -109,9 +109,9 @@ const COL = { e: "#5fd0ff", cur: "#ffd24a", zn2: "#8ff0d0", cu2: "#3f8cff", cu: 
 const METAL = {
   Mg: { n: "마그네슘", E: -2.37, z: 2, M: 24.31, rho: 1.74, col: "#dfe3e8", dep: "#9aa1a8", ion: H`\text{Mg}^{2+}`, sol: "MgSO₄", sc: "#dfe9f2", sa: 0.13 },
   Zn: { n: "아연", E: -0.76, z: 2, M: 65.38, rho: 7.14, col: "#aab4c0", dep: "#6d7580", ion: H`\text{Zn}^{2+}`, sol: "ZnSO₄", sc: "#dfe9f2", sa: 0.13 },
-  Fe: { n: "철", E: -0.44, z: 2, M: 55.85, rho: 7.87, col: "#8c939c", dep: "#5d5048", ion: H`\text{Fe}^{2+}`, sol: "FeSO₄", sc: "#a8e09a", sa: 0.26 },
+  Fe: { n: "철", E: -0.44, z: 2, M: 55.85, rho: 7.87, col: "#8c939c", dep: "#5d5048", ion: H`\text{Fe}^{2+}`, sol: "FeSO₄", sc: "#a8e09a", sa: 0.3 },
   Pb: { n: "납", E: -0.13, z: 2, M: 207.2, rho: 11.34, col: "#727a8a", dep: "#4e5462", ion: H`\text{Pb}^{2+}`, sol: "Pb(NO₃)₂", sc: "#dfe9f2", sa: 0.13 },
-  Cu: { n: "구리", E: 0.34, z: 2, M: 63.55, rho: 8.96, col: "#d9804a", dep: "#a4553a", ion: H`\text{Cu}^{2+}`, sol: "CuSO₄", sc: "#2a86ff", sa: 0.34 },
+  Cu: { n: "구리", E: 0.34, z: 2, M: 63.55, rho: 8.96, col: "#d9804a", dep: "#a4553a", ion: H`\text{Cu}^{2+}`, sol: "CuSO₄", sc: "#1a66f0", sa: 0.6 },
   Ag: { n: "은", E: 0.8, z: 1, M: 107.87, rho: 10.49, col: "#e4e8ee", dep: "#b9bcc2", ion: H`\text{Ag}^{+}`, sol: "AgNO₃", sc: "#dfe9f2", sa: 0.13 } };
 // 판의 크기: 2.6 cm × 8 cm, 두께 0.067 cm 인 금속 박(그림에서는 두께를 0.35로 키워 그린다). 잠기는 비율 0.55
 const PL_W = 2.6, PL_H = 8, PL_T = 0.35, SUB = 0.55, PL_V = 2.6 * 8 * 0.067;
@@ -127,10 +127,13 @@ class Liquid {   // 용액: 색과 투명도를 바꿀 수 있다
   constructor(x, z, d, y0, y1, hex, a, info) {
     this.mat = keep(new B.StandardMaterial("lq", scene)); this.m = B.MeshBuilder.CreateCylinder("lq", { diameter: d, height: y1 - y0, tessellation: 72 }, scene);
     this.m.position.set(x, (y0 + y1) / 2, z); this.m.material = this.mat; this.mat.specularColor = new C3(0.6, 0.6, 0.6); this.mat.specularPower = 120; this.m.metadata = { info, low: 1 }; noGlow(this.m);
-    this.a0 = a; this.set(hex, a);
+    // 액면: 위에서 보면 용액의 높이와 색이 또렷이 보이도록 조금 더 짙은 얇은 판
+    this.mat2 = keep(new B.StandardMaterial("lqs", scene)); this.mat2.specularColor = new C3(0.9, 0.9, 0.9); this.mat2.specularPower = 160; this.mat2.backFaceCulling = false;
+    this.s = B.MeshBuilder.CreateCylinder("lqs", { diameter: d * 0.995, height: 0.03, tessellation: 72 }, scene); this.s.parent = this.m; this.s.position.y = (y1 - y0) / 2; this.s.material = this.mat2; this.s.isPickable = false; noGlow(this.s);
+    this.k = 1; this.a0 = a; this.set(hex, a);
   }
-  set(hex, a) { const c = typeof hex === "string" ? C3.FromHexString(hex) : hex; this.mat.diffuseColor = c; this.mat.emissiveColor = c.scale(0.3); this.mat.alpha = a; this.a0 = a; }
-  fade(k) { this.mat.alpha = this.a0 * k; this.m.setEnabled(k > 0.02); }
+  set(hex, a) { const c = typeof hex === "string" ? C3.FromHexString(hex) : hex; this.c = c; this.mat.diffuseColor = c; this.mat.emissiveColor = c.scale(0.42); this.mat2.diffuseColor = c; this.mat2.emissiveColor = c.scale(0.45); this.a0 = a; this.fade(this.k); }
+  fade(k) { this.k = k; this.mat.alpha = this.a0 * k; this.mat2.alpha = Math.min(0.9, this.a0 * 1.35 + 0.08) * k; this.m.setEnabled(k > 0.02); }
 }
 const mixC = (a, b, k) => { const p = C3.FromHexString(a), q = C3.FromHexString(b); return C3.Lerp(p, q, clamp(k)); };
 class Plate {   // 모양이 바뀌는 금속판: 잠긴 부분이 녹아 얇아지거나 금속이 붙어 두꺼워진다

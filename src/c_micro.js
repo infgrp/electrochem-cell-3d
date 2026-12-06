@@ -44,11 +44,22 @@ function buildMicro() {
   NMi.W = [waterSet(30, MI_C.zn, [0.65, 2.0], 11), waterSet(30, MI_C.cu, [0.65, 2.0], 21)]; NMi.wO = new Balls(60, INFO.h2o, { seg: 10 }); NMi.wH = new Balls(120, INFO.h2o, { seg: 8 }); o.push(NMi.wO, NMi.wH);
   // 염다리 속
   NMi.bK = new Balls(26, INFO.K, { e: 0.3, seg: 12 }); NMi.bN = new Balls(26 * 4, INFO.NO3, { e: 0.35, seg: 10 }); NMi.bW = new Balls(70, INFO.h2o, { e: 0.2, seg: 8 }); o.push(NMi.bK, NMi.bN, NMi.bW);
+  // 확대한 염다리 한 토막: 유리관 벽, 젤, 양 끝 방향 표시, 이온이 가는 방향 화살표
+  { const c = MI_C.br, g = (NMi.bG = new B.TransformNode("brZoom", scene)); o.push(g);
+    const wall = cyl(0.84, 3.3, c, glassMat(), INFO.bridge, { rz: Math.PI / 2, tess: 48 }); wall.parent = g; wall.position = v3(0, 0, 0); wall.position.copyFrom(V.Zero()); noGlow(wall); o.push(wall);
+    const gel = cyl(0.74, 3.3, V.Zero(), solidMat("#f2efe2", { e: 0.35, s: 0.1, a: 0.1 }), null, { rz: Math.PI / 2, tess: 40 }); gel.parent = g; noGlow(gel); o.push(gel);
+    [-1.65, 1.65].forEach((x) => { const r = B.MeshBuilder.CreateTorus("brR", { diameter: 0.84, thickness: 0.035, tessellation: 48 }, scene); r.rotation.z = Math.PI / 2; r.position.set(x, 0, 0); r.parent = g; r.material = emat("#9fc8e8", 0.7); r.isPickable = false; noGlow(r); o.push(r); });
+    NMi.aK = arrowMesh(COL.k, 0.42); NMi.aN = arrowMesh(COL.no3, 0.42); [NMi.aK, NMi.aN].forEach((m) => { m.parent = g; noGlow(m); o.push(m); });
+    placeArrow(NMi.aK, v3(1.25, 0.62, 0), v3(1, 0, 0)); placeArrow(NMi.aN, v3(-1.25, -0.62, 0), v3(-1, 0, 0));
+    const sk = (x0, x1, y, hex) => { const m = tube([v3(x0, y, 0), v3(x1, y, 0)], () => 0.025, emat(hex), null, 8); m.parent = g; m.isPickable = false; noGlow(m); o.push(m); };
+    sk(-1.2, 1.1, 0.62, COL.k); sk(1.2, -1.1, -0.62, COL.no3);
+    g.position.copyFrom(c); g.setEnabled(false); }
+  tg.push(tag("◀ 아연판 쪽", () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(-1.42, 0, -0.5)) : null), "dim"), tag("구리판 쪽 ▶", () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(1.42, 0, -0.5)) : null), "dim"));
   tg.push(tag(H`$\text{Zn} \to \text{Zn}^{2+} + 2e^-$`, () => (NMi.z === "zn" && NMi.mic > 0.5 ? MI_C.zn.add(v3(2.0, 0.55, -0.4)) : null), "big"));
   NMi.tZ = tag(H`$\text{Zn}^{2+}$ (용액으로)`, () => null, "hot"); NMi.tE = tag("전자 2개는 도선 쪽으로 ↑", () => null, "hot"); tg.push(NMi.tZ, NMi.tE);
   tg.push(tag(H`$\text{Cu}^{2+} + 2e^- \to \text{Cu}$`, () => (NMi.z === "cu" && NMi.mic > 0.5 ? MI_C.cu.add(v3(-2.0, 0.55, -0.4)) : null), "big"));
   NMi.tC = tag(H`$\text{Cu}^{2+}$`, () => null, "hot"); NMi.tS = tag(H`$\text{SO}_4^{2-}$ (그대로)`, () => null, "val"); NMi.tE2 = tag("도선에서 온 전자 ↓", () => (NMi.z === "cu" && NMi.mic > 0.5 ? MI_C.cu.add(v3(-0.55, 1.05, -0.4)) : null), "hot"); tg.push(NMi.tC, NMi.tS, NMi.tE2);
-  tg.push(tag(H`$\text{K}^+$ → 구리 쪽으로`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(0.35, 0.5, -0.2)) : null), "k"), tag(H`아연 쪽으로 ← $\text{NO}_3^-$`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(-0.7, -0.62, -0.2)) : null), "hot"));
+  tg.push(tag(H`$\text{K}^+$ → 구리 쪽으로`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(0.1, 0.86, -0.3)) : null), "k"), tag(H`아연 쪽으로 ← $\text{NO}_3^-$`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(-0.1, -0.86, -0.3)) : null), "hot"));
   tg.push(tag(H`$\text{Zn} + \text{Cu}^{2+} \to \text{Zn}^{2+} + \text{Cu}$`, win(48, 99, () => v3(0, YB - 0.2, -6.2)), "big"));
   NMi.z = null; NMi.dv = null;
 }
@@ -99,7 +110,7 @@ function updMicro(t, dt) {
   // 물 분자
   const wOn = zOn || cOn; NMi.wO.show(wOn); NMi.wH.show(wOn); if (wOn) { drawWater(NMi.wO, NMi.wH, NMi.W[zOn ? 0 : 1], 0); for (let k = 30; k < 60; k++) { NMi.wO.hide(k); NMi.wH.hide(2 * k); NMi.wH.hide(2 * k + 1); } NMi.wO.flush(); NMi.wH.flush(); }
   // 염다리
-  const bOn = st.z === "br"; [NMi.bK, NMi.bN, NMi.bW].forEach((b) => b.show(bOn));
+  const bOn = st.z === "br"; [NMi.bK, NMi.bN, NMi.bW].forEach((b) => b.show(bOn)); NMi.bG.setEnabled(bOn && mic > 0.5);
   if (bOn) { const c = MI_C.br;
     for (let k = 0; k < 26; k++) { const r = 0.27 * Math.sqrt(hsh(k, 51)), a = hsh(k, 52) * 6.28;
       const xk = -1.3 + 2.6 * frac(hsh(k, 53) + WT * 0.07), yk = r * Math.sin(a) + 0.03 * Math.sin(WT * 3 + k), zk = r * Math.cos(a); NMi.bK.put(k, c.add(v3(xk, yk, zk)), 0.06, COL.k);

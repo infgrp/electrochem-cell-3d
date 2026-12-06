@@ -33,7 +33,7 @@ function cyl(d, h, pos, mat, info, o = {}) { const m = B.MeshBuilder.CreateCylin
 function vcMat(e = 0.25) { const m = keep(new B.StandardMaterial("vc", scene)); m.diffuseColor = C3.White(); m.emissiveColor = new C3(e, e, e); m.specularColor = new C3(0.25, 0.25, 0.25); return m; }   // 색 = 인스턴스 색(빛을 받는 재질)
 function glassMat() { const m = keep(new B.StandardMaterial("gls", scene)); m.diffuseColor = C3.FromHexString("#9fc8e8"); m.emissiveColor = C3.FromHexString("#0b1a2a"); m.specularColor = new C3(0.9, 0.9, 0.9); m.specularPower = 90; m.alpha = 0.1; m.backFaceCulling = false; m.disableDepthWrite = true;
   const ef = new B.FresnelParameters(); ef.bias = 0.1; ef.power = 2.5; ef.leftColor = C3.FromHexString("#5d8fb8"); ef.rightColor = C3.Black(); m.emissiveFresnelParameters = ef;
-  const of = new B.FresnelParameters(); of.bias = 0.15; of.power = 2.2; of.leftColor = new C3(0.75, 0.75, 0.75); of.rightColor = new C3(0.08, 0.08, 0.08); m.opacityFresnelParameters = of; return m; }
+  const of = new B.FresnelParameters(); of.bias = 0.05; of.power = 3.0; of.leftColor = new C3(0.5, 0.5, 0.5); of.rightColor = new C3(0.02, 0.02, 0.02); m.opacityFresnelParameters = of; return m; }
 const noGlow = (m) => { if (glow) glow.addExcludedMesh(m); return m; };
 function setGlow() { if (glow) { glow.intensity = 0.55; } }
 const wire = (path, r, mat, info) => tube(path, () => r, mat, info, 10);
@@ -82,7 +82,7 @@ class Balls {   // 얇은 인스턴스 공 묶음: 하나하나 위치·반지�
 }
 function dropObjs(list) {   // 단계가 바뀔 때 만든 것들을 재질·텍스처까지 함께 지운다
   const gone = new Set();
-  (list || []).forEach((o) => { if (!o) return; const m = o.d ? o.d.m : o.m || o; if (o.mat) gone.add(o.mat); if (m.material) gone.add(m.material); gone.add(m); });
+  (list || []).forEach((o) => { if (!o) return; const m = o.d ? o.d.m : o.m || o; if (o.mat) gone.add(o.mat); if (o.mat2) gone.add(o.mat2); if (m.material) gone.add(m.material); gone.add(m); });
   gone.forEach((x) => { try { x.dispose(); } catch (e) { /* 무시 */ } }); TRASH = TRASH.filter((x) => !gone.has(x));
 }
 function clearTagsOf(list) { (list || []).forEach((t) => { t.el.remove(); tags = tags.filter((x) => x !== t); }); }
@@ -109,9 +109,9 @@ const COL = { e: "#5fd0ff", cur: "#ffd24a", zn2: "#8ff0d0", cu2: "#3f8cff", cu: 
 const METAL = {
   Mg: { n: "마그네슘", E: -2.37, z: 2, M: 24.31, rho: 1.74, col: "#dfe3e8", dep: "#9aa1a8", ion: H`\text{Mg}^{2+}`, sol: "MgSO₄", sc: "#dfe9f2", sa: 0.13 },
   Zn: { n: "아연", E: -0.76, z: 2, M: 65.38, rho: 7.14, col: "#aab4c0", dep: "#6d7580", ion: H`\text{Zn}^{2+}`, sol: "ZnSO₄", sc: "#dfe9f2", sa: 0.13 },
-  Fe: { n: "철", E: -0.44, z: 2, M: 55.85, rho: 7.87, col: "#8c939c", dep: "#5d5048", ion: H`\text{Fe}^{2+}`, sol: "FeSO₄", sc: "#a8e09a", sa: 0.26 },
+  Fe: { n: "철", E: -0.44, z: 2, M: 55.85, rho: 7.87, col: "#8c939c", dep: "#5d5048", ion: H`\text{Fe}^{2+}`, sol: "FeSO₄", sc: "#a8e09a", sa: 0.3 },
   Pb: { n: "납", E: -0.13, z: 2, M: 207.2, rho: 11.34, col: "#727a8a", dep: "#4e5462", ion: H`\text{Pb}^{2+}`, sol: "Pb(NO₃)₂", sc: "#dfe9f2", sa: 0.13 },
-  Cu: { n: "구리", E: 0.34, z: 2, M: 63.55, rho: 8.96, col: "#d9804a", dep: "#a4553a", ion: H`\text{Cu}^{2+}`, sol: "CuSO₄", sc: "#2a86ff", sa: 0.34 },
+  Cu: { n: "구리", E: 0.34, z: 2, M: 63.55, rho: 8.96, col: "#d9804a", dep: "#a4553a", ion: H`\text{Cu}^{2+}`, sol: "CuSO₄", sc: "#1a66f0", sa: 0.6 },
   Ag: { n: "은", E: 0.8, z: 1, M: 107.87, rho: 10.49, col: "#e4e8ee", dep: "#b9bcc2", ion: H`\text{Ag}^{+}`, sol: "AgNO₃", sc: "#dfe9f2", sa: 0.13 } };
 // 판의 크기: 2.6 cm × 8 cm, 두께 0.067 cm 인 금속 박(그림에서는 두께를 0.35로 키워 그린다). 잠기는 비율 0.55
 const PL_W = 2.6, PL_H = 8, PL_T = 0.35, SUB = 0.55, PL_V = 2.6 * 8 * 0.067;
@@ -127,10 +127,13 @@ class Liquid {   // 용액: 색과 투명도를 바꿀 수 있다
   constructor(x, z, d, y0, y1, hex, a, info) {
     this.mat = keep(new B.StandardMaterial("lq", scene)); this.m = B.MeshBuilder.CreateCylinder("lq", { diameter: d, height: y1 - y0, tessellation: 72 }, scene);
     this.m.position.set(x, (y0 + y1) / 2, z); this.m.material = this.mat; this.mat.specularColor = new C3(0.6, 0.6, 0.6); this.mat.specularPower = 120; this.m.metadata = { info, low: 1 }; noGlow(this.m);
-    this.a0 = a; this.set(hex, a);
+    // 액면: 위에서 보면 용액의 높이와 색이 또렷이 보이도록 조금 더 짙은 얇은 판
+    this.mat2 = keep(new B.StandardMaterial("lqs", scene)); this.mat2.specularColor = new C3(0.9, 0.9, 0.9); this.mat2.specularPower = 160; this.mat2.backFaceCulling = false;
+    this.s = B.MeshBuilder.CreateCylinder("lqs", { diameter: d * 0.995, height: 0.03, tessellation: 72 }, scene); this.s.parent = this.m; this.s.position.y = (y1 - y0) / 2; this.s.material = this.mat2; this.s.isPickable = false; noGlow(this.s);
+    this.k = 1; this.a0 = a; this.set(hex, a);
   }
-  set(hex, a) { const c = typeof hex === "string" ? C3.FromHexString(hex) : hex; this.mat.diffuseColor = c; this.mat.emissiveColor = c.scale(0.3); this.mat.alpha = a; this.a0 = a; }
-  fade(k) { this.mat.alpha = this.a0 * k; this.m.setEnabled(k > 0.02); }
+  set(hex, a) { const c = typeof hex === "string" ? C3.FromHexString(hex) : hex; this.c = c; this.mat.diffuseColor = c; this.mat.emissiveColor = c.scale(0.42); this.mat2.diffuseColor = c; this.mat2.emissiveColor = c.scale(0.45); this.a0 = a; this.fade(this.k); }
+  fade(k) { this.k = k; this.mat.alpha = this.a0 * k; this.mat2.alpha = Math.min(0.9, this.a0 * 1.35 + 0.08) * k; this.m.setEnabled(k > 0.02); }
 }
 const mixC = (a, b, k) => { const p = C3.FromHexString(a), q = C3.FromHexString(b); return C3.Lerp(p, q, clamp(k)); };
 class Plate {   // 모양이 바뀌는 금속판: 잠긴 부분이 녹아 얇아지거나 금속이 붙어 두꺼워진다
@@ -269,7 +272,8 @@ function cellAnim(C, s, t) {
   const ph = WT * (s.sp ?? 1.6) * s.dir; C.flow.set(ph, s.on > 0.5);
   const cur = s.on > 0.5 && s.showCur; C.arr.forEach((m) => m.setEnabled(cur));
   if (cur) { const d = s.dir, top = WY + 0.62; placeArrow(C.arr[0], v3(XL - 0.62, 6.2, 0), v3(0, -d, 0)); placeArrow(C.arr[1], v3(-5.2, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[2], v3(4.6, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[3], v3(XR + 0.62, 6.2, 0), v3(0, d, 0)); }
-  const bb = s.br || 0; C.bn.position.set(12.0 * smooth(0.35, 0.7, bb), 5.3 * smooth(0, 0.35, bb) - 7.5 * smooth(0.7, 1, bb), 0);   // 들어 올려 오른쪽 책상 위에 내려놓는다
+  // 들어 올려(비커 테두리보다 높이) 90° 돌리며 오른쪽 비커 너머로 옮긴 뒤 책상 위에 세워 둔다 — 어느 비커에도 닿지 않는다
+  const bb = s.br || 0, mv = smooth(0.35, 0.7, bb); C.bn.position.set(11.6 * mv, 6.2 * smooth(0, 0.35, bb) - 8.35 * smooth(0.7, 1, bb), 0.5 * mv); C.bn.rotation.y = (Math.PI / 2) * mv;
   const bOn = s.on > 0.5 && !(s.br > 0.02) && s.bridgeIons;
   C.brK.set(WT * 0.55 * s.dir, bOn); C.brN.set(-WT * 0.55 * s.dir, bOn);
   if (s.frL !== undefined) C.plL.change(s.frL, METAL[C.Lk].dep); if (s.frR !== undefined) C.plR.change(s.frR, METAL[C.Rk].dep);
@@ -299,7 +303,7 @@ function cellTags(C, tg) {
   const L = METAL[C.Lk], R = METAL[C.Rk];
   tg.push(tag(`${L.n}판`, v3(XL - 2.3, 5.7, 0), "val"), tag(`${R.n}판`, v3(XR + 2.3, 5.7, 0), "val"));
   tg.push(tag(`${L.sol} 수용액`, v3(XL, YB + 0.5, -3.4), "dim"), tag(`${R.sol} 수용액`, v3(XR, YB + 0.5, -3.4), "dim"));
-  tg.push(tag("염다리 (KNO₃)", () => (C.bn.position.y > 0.5 || C.bn.position.x > 0.5 ? v3(C.bn.position.x + 3.4, 5.75 + C.bn.position.y, 1.7) : v3(0, 5.75, 1.7)), "val"));
+  tg.push(tag("염다리 (KNO₃)", () => (C.bn.position.y > 0.5 || C.bn.position.x > 0.5 ? v3(C.bn.position.x + 1.7, 5.75 + C.bn.position.y, C.bn.position.z) : v3(0, 5.75, 1.7)), "val"));
 }
 function dQ(t) { return t < 28 ? 0 : smooth(29, 38.5, t); }   // 시간이 지나는 정도(0~1): 전자 0.1 mol 까지
 function buildDan() {
@@ -369,11 +373,22 @@ function buildMicro() {
   NMi.W = [waterSet(30, MI_C.zn, [0.65, 2.0], 11), waterSet(30, MI_C.cu, [0.65, 2.0], 21)]; NMi.wO = new Balls(60, INFO.h2o, { seg: 10 }); NMi.wH = new Balls(120, INFO.h2o, { seg: 8 }); o.push(NMi.wO, NMi.wH);
   // 염다리 속
   NMi.bK = new Balls(26, INFO.K, { e: 0.3, seg: 12 }); NMi.bN = new Balls(26 * 4, INFO.NO3, { e: 0.35, seg: 10 }); NMi.bW = new Balls(70, INFO.h2o, { e: 0.2, seg: 8 }); o.push(NMi.bK, NMi.bN, NMi.bW);
+  // 확대한 염다리 한 토막: 유리관 벽, 젤, 양 끝 방향 표시, 이온이 가는 방향 화살표
+  { const c = MI_C.br, g = (NMi.bG = new B.TransformNode("brZoom", scene)); o.push(g);
+    const wall = cyl(0.84, 3.3, c, glassMat(), INFO.bridge, { rz: Math.PI / 2, tess: 48 }); wall.parent = g; wall.position = v3(0, 0, 0); wall.position.copyFrom(V.Zero()); noGlow(wall); o.push(wall);
+    const gel = cyl(0.74, 3.3, V.Zero(), solidMat("#f2efe2", { e: 0.35, s: 0.1, a: 0.1 }), null, { rz: Math.PI / 2, tess: 40 }); gel.parent = g; noGlow(gel); o.push(gel);
+    [-1.65, 1.65].forEach((x) => { const r = B.MeshBuilder.CreateTorus("brR", { diameter: 0.84, thickness: 0.035, tessellation: 48 }, scene); r.rotation.z = Math.PI / 2; r.position.set(x, 0, 0); r.parent = g; r.material = emat("#9fc8e8", 0.7); r.isPickable = false; noGlow(r); o.push(r); });
+    NMi.aK = arrowMesh(COL.k, 0.42); NMi.aN = arrowMesh(COL.no3, 0.42); [NMi.aK, NMi.aN].forEach((m) => { m.parent = g; noGlow(m); o.push(m); });
+    placeArrow(NMi.aK, v3(1.25, 0.62, 0), v3(1, 0, 0)); placeArrow(NMi.aN, v3(-1.25, -0.62, 0), v3(-1, 0, 0));
+    const sk = (x0, x1, y, hex) => { const m = tube([v3(x0, y, 0), v3(x1, y, 0)], () => 0.025, emat(hex), null, 8); m.parent = g; m.isPickable = false; noGlow(m); o.push(m); };
+    sk(-1.2, 1.1, 0.62, COL.k); sk(1.2, -1.1, -0.62, COL.no3);
+    g.position.copyFrom(c); g.setEnabled(false); }
+  tg.push(tag("◀ 아연판 쪽", () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(-1.42, 0, -0.5)) : null), "dim"), tag("구리판 쪽 ▶", () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(1.42, 0, -0.5)) : null), "dim"));
   tg.push(tag(H`$\text{Zn} \to \text{Zn}^{2+} + 2e^-$`, () => (NMi.z === "zn" && NMi.mic > 0.5 ? MI_C.zn.add(v3(2.0, 0.55, -0.4)) : null), "big"));
   NMi.tZ = tag(H`$\text{Zn}^{2+}$ (용액으로)`, () => null, "hot"); NMi.tE = tag("전자 2개는 도선 쪽으로 ↑", () => null, "hot"); tg.push(NMi.tZ, NMi.tE);
   tg.push(tag(H`$\text{Cu}^{2+} + 2e^- \to \text{Cu}$`, () => (NMi.z === "cu" && NMi.mic > 0.5 ? MI_C.cu.add(v3(-2.0, 0.55, -0.4)) : null), "big"));
   NMi.tC = tag(H`$\text{Cu}^{2+}$`, () => null, "hot"); NMi.tS = tag(H`$\text{SO}_4^{2-}$ (그대로)`, () => null, "val"); NMi.tE2 = tag("도선에서 온 전자 ↓", () => (NMi.z === "cu" && NMi.mic > 0.5 ? MI_C.cu.add(v3(-0.55, 1.05, -0.4)) : null), "hot"); tg.push(NMi.tC, NMi.tS, NMi.tE2);
-  tg.push(tag(H`$\text{K}^+$ → 구리 쪽으로`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(0.35, 0.5, -0.2)) : null), "k"), tag(H`아연 쪽으로 ← $\text{NO}_3^-$`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(-0.7, -0.62, -0.2)) : null), "hot"));
+  tg.push(tag(H`$\text{K}^+$ → 구리 쪽으로`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(0.1, 0.86, -0.3)) : null), "k"), tag(H`아연 쪽으로 ← $\text{NO}_3^-$`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(-0.1, -0.86, -0.3)) : null), "hot"));
   tg.push(tag(H`$\text{Zn} + \text{Cu}^{2+} \to \text{Zn}^{2+} + \text{Cu}$`, win(48, 99, () => v3(0, YB - 0.2, -6.2)), "big"));
   NMi.z = null; NMi.dv = null;
 }
@@ -424,7 +439,7 @@ function updMicro(t, dt) {
   // 물 분자
   const wOn = zOn || cOn; NMi.wO.show(wOn); NMi.wH.show(wOn); if (wOn) { drawWater(NMi.wO, NMi.wH, NMi.W[zOn ? 0 : 1], 0); for (let k = 30; k < 60; k++) { NMi.wO.hide(k); NMi.wH.hide(2 * k); NMi.wH.hide(2 * k + 1); } NMi.wO.flush(); NMi.wH.flush(); }
   // 염다리
-  const bOn = st.z === "br"; [NMi.bK, NMi.bN, NMi.bW].forEach((b) => b.show(bOn));
+  const bOn = st.z === "br"; [NMi.bK, NMi.bN, NMi.bW].forEach((b) => b.show(bOn)); NMi.bG.setEnabled(bOn && mic > 0.5);
   if (bOn) { const c = MI_C.br;
     for (let k = 0; k < 26; k++) { const r = 0.27 * Math.sqrt(hsh(k, 51)), a = hsh(k, 52) * 6.28;
       const xk = -1.3 + 2.6 * frac(hsh(k, 53) + WT * 0.07), yk = r * Math.sin(a) + 0.03 * Math.sin(WT * 3 + k), zk = r * Math.cos(a); NMi.bK.put(k, c.add(v3(xk, yk, zk)), 0.06, COL.k);
@@ -443,7 +458,7 @@ const ST_V = [
   { n: "분극: 전압이 떨어진다", t0: 18, d: H`수소 기포가 구리판 표면을 덮으면 $\text{H}^+$ 이 전극에 닿기 어려워지고, 기포 자체도 전류를 막는다. 그래서 전압이 금방 떨어지고 전구가 어두워진다. 이것을 <b>분극</b>이라 한다.` },
   { n: "감극제를 넣으면", t0: 30, d: H`과산화 수소($\text{H}_2\text{O}_2$) 같은 <b>감극제</b>를 넣으면 구리판에서 $\text{H}^+$ 대신 $\text{H}_2\text{O}_2$ 가 전자를 받아 물이 된다. 수소 기체가 생기지 않으니 기포가 사라지고 전압이 되살아난다.` },
   { n: "다니엘 전지와 견주기", t0: 40, d: H`다니엘 전지는 (+)극에서 $\text{Cu}^{2+}$ 가 환원되어 고체 구리가 붙을 뿐 기체가 생기지 않는다. 또 아연이 $\text{Cu}^{2+}$ 와 직접 만나지 않도록 용액을 염다리로 나누었다. 그래서 분극 없이 전압이 오래 유지된다.` }];
-const CAM_V = [[v3(0, 3.6, 0), 30, -Math.PI / 2 - 0.25, 1.3], [v3(0, 4.4, 0), 31, -Math.PI / 2 + 0.15, 1.28], [v3(VX * 0.7, 0.6, 0), 21, -Math.PI / 2 + 0.32, 1.32], [v3(VX * 0.5, 4.6, 0), 31.5, -Math.PI / 2 + 0.25, 1.3], [v3(0, 4.4, 0), 31.5, -Math.PI / 2 - 0.2, 1.3]];
+const CAM_V = [[v3(0, 3.6, 0), 30, -Math.PI / 2 - 0.25, 1.3], [v3(0, 5.4, 0), 33, -Math.PI / 2 + 0.15, 1.28], [v3(VX * 0.5, 4.6, 0), 29.5, -Math.PI / 2 + 0.3, 1.3], [v3(VX * 0.5, 5.4, 0), 33, -Math.PI / 2 + 0.25, 1.3], [v3(0, 4.4, 0), 31.5, -Math.PI / 2 - 0.2, 1.3]];
 const vPol = (t) => 0.4 + 0.56 * Math.exp(-Math.max(0, t - 13) / 3.4);   // 기포가 쌓이기 시작하면(약 13 s) 전압이 떨어진다
 function voltaV(t) { if (t < 7.6) return 0.96; const rec = smooth(31.5, 35, t); return vPol(t) + (0.9 - vPol(t)) * rec; }
 const voltaCover = (t) => (t < 10 ? 0 : 1 - Math.exp(-(t - 10) / 4.2)) * (1 - smooth(31.5, 34.5, t));
@@ -527,19 +542,19 @@ function setupE(key) {
   disposeE(); NE.key = key; const o = NE.objs, tg = NE.tg;
   o.push(bench());
   if (key === "cu") {
-    const bk = beaker(0, 0, 8.6, BK_H, INFO.beaker); o.push(...bk); NE.lq = new Liquid(0, 0, 8.4, YB + 0.07, YL, "#2f9ad8", 0.42, INFO.cucl2); o.push(NE.lq);
+    const bk = beaker(0, 0, 8.6, BK_H, INFO.beaker); o.push(...bk); NE.lq = new Liquid(0, 0, 8.4, YB + 0.07, YL, "#16a6b6", 0.58, INFO.cucl2); o.push(NE.lq);
     const cm = solidMat("#2c2f35", { e: 0.06, s: 0.35 }); [-EX, EX].forEach((x) => { const r = cyl(0.6, 8, v3(x, PLY, 0), cm, INFO.carbon, { tess: 32 }); noGlow(r); o.push(r); });
     // (−)극에 붙는 구리 껍질(울퉁불퉁)
     const sh = B.MeshBuilder.CreateCylinder("cuSh", { diameter: 0.66, height: YL - (PLY - 4) - 0.1, tessellation: 40, subdivisions: 30, updatable: true }, scene);
     const p = sh.getVerticesData(B.VertexBuffer.PositionKind); for (let k = 0; k < p.length; k += 3) { const a = Math.atan2(p[k + 2], p[k]), r = Math.hypot(p[k], p[k + 2]); if (r < 0.01) continue; const f = 1 + 0.12 * vnoise(a * 3 + 9, p[k + 1] * 4, 3) + 0.08 * vnoise(a * 9, p[k + 1] * 11, 4); p[k] *= f; p[k + 2] *= f; }
     sh.updateVerticesData(B.VertexBuffer.PositionKind, p); const nr = []; B.VertexData.ComputeNormals(p, sh.getIndices(), nr); sh.updateVerticesData(B.VertexBuffer.NormalKind, nr);
-    sh.position.set(-EX, (YL + PLY - 4) / 2 - 0.05, 0); NE.shM = solidMat("#b4532a", { e: 0.12, s: 0.55, p: 30, a: 0.999 }); NE.shM.alpha = 0; sh.material = NE.shM; sh.metadata = { info: INFO.cuDep }; noGlow(sh); o.push(sh); NE.sh = sh;
+    sh.position.set(-EX, (YL + PLY - 4) / 2 - 0.05, 0); NE.shM = solidMat("#d0602a", { e: 0.42, s: 0.55, p: 30, a: 0.999 }); NE.shM.alpha = 0; sh.material = NE.shM; sh.metadata = { info: INFO.cuDep }; noGlow(sh); o.push(sh); NE.sh = sh;
     NE.ps = supply(v3(0, WY + 0.6, 0), INFO.supply, o);
     const top = PLY + 4;
     NE.wN = [NE.ps.pN, v3(NE.ps.pN.x, NE.ps.pN.y - 0.2, -1.35), v3(-EX, WY - 1.2, -0.4), v3(-EX, top, 0)]; NE.wP = [v3(EX, top, 0), v3(EX, WY - 1.2, -0.4), v3(NE.ps.pP.x, NE.ps.pP.y - 0.2, -1.35), NE.ps.pP];
     o.push(wireC(NE.wN, "#2a2f38", INFO.wire), wireC(NE.wP, "#c23b3b", INFO.wire));
     NE.fN = new PathFlow(NE.wN, 14, COL.e, 0.16, INFO.e); NE.fP = new PathFlow(NE.wP, 14, COL.e, 0.16, INFO.e); o.push(NE.fN.b, NE.fP.b);
-    NE.bm = bubbleMat(); NE.bm.diffuseColor = C3.FromHexString("#e6f5a0"); NE.bm.emissiveColor = C3.FromHexString("#3a4a10"); NE.bub = new Balls(70, INFO.cl2, { mat: NE.bm, seg: 12 }); o.push(NE.bub);
+    NE.bm = bubbleMat(); NE.bm.diffuseColor = C3.FromHexString("#d8f060"); NE.bm.emissiveColor = C3.FromHexString("#5a7010"); NE.bub = new Balls(70, INFO.cl2, { mat: NE.bm, seg: 12 }); o.push(NE.bub);
     NE.ic = new Balls(30, INFO.cu2e, { e: 0.35, seg: 12 }); NE.ia = new Balls(40, INFO.cl, { e: 0.35, seg: 12 }); o.push(NE.ic, NE.ia);
     tg.push(tag("(−)극 · 환원 전극", v3(-EX - 2.4, 4.4, 0), "hot"), tag("(+)극 · 산화 전극", v3(EX + 2.4, 4.4, 0), "hot"), tag("직류 전원", v3(0, WY + 2.3, 0), "dim"), tag("CuCl₂ 수용액", v3(0, YB + 0.6, -4.6), "dim"));
     tg.push(tag(H`$\text{Cu}^{2+} + 2e^- \to \text{Cu}$`, win(6, 21, () => v3(-EX - 1.6, -2.2, -4.6)), "big"), tag(H`$2\text{Cl}^- \to \text{Cl}_2 + 2e^-$`, win(6, 21, () => v3(EX + 1.6, -2.2, -4.6)), "big"));
@@ -558,8 +573,10 @@ function setupE(key) {
     const pt = solidMat("#e8ecf2", { e: 0.15, s: 1 }); [-EX, EX].forEach((x) => { const e = box(0.55, 1.1, 0.06, v3(x, yb + 0.7, 0), pt, INFO.pt); noGlow(e); o.push(e); const w = wireC([v3(x, yb + 0.15, 0), v3(x, yb - 1.1, 0)], "#e8ecf2", INFO.pt, 0.05); o.push(w); });
     // 용액
     NE.yb = yb; NE.yt = yt;
-    NE.cL = new Liquid(-EX, 0, 1.32, yb, yt - 0.2, "#4cbf5a", 0.45, INFO.btb); NE.cR = new Liquid(EX, 0, 1.32, yb, yt - 0.2, "#4cbf5a", 0.45, INFO.btb); NE.cM = new Liquid(0, 0, 0.94, yb - 0.6, 6.0, "#4cbf5a", 0.45, INFO.btb); o.push(NE.cL, NE.cR, NE.cM);
-    const lc = cyl(0.86, 2 * EX, v3(0, yb - 0.25, 0), solidMat("#4cbf5a", { e: 0.3, a: 0.45 }), null, { rz: Math.PI / 2, tess: 24 }); noGlow(lc); o.push(lc);
+    NE.cL = new Liquid(-EX, 0, 1.32, yb, yt - 0.2, "#3fbf4f", 0.55, INFO.btb); NE.cR = new Liquid(EX, 0, 1.32, yb, yt - 0.2, "#3fbf4f", 0.55, INFO.btb); NE.cM = new Liquid(0, 0, 0.94, yb - 0.6, 6.0, "#3fbf4f", 0.55, INFO.btb); o.push(NE.cL, NE.cR, NE.cM);
+    // 전극 둘레에서 생긴 OH⁻ / H⁺ 때문에 색이 바뀐 아래층 (전극에서부터 위로 번진다)
+    NE.bL = new Liquid(-EX, 0, 1.34, yb, yt - 0.2, "#2a55ff", 0.72, INFO.btbB); NE.bR = new Liquid(EX, 0, 1.34, yb, yt - 0.2, "#ffd21f", 0.72, INFO.btbY); o.push(NE.bL, NE.bR);
+    const lc = cyl(0.86, 2 * EX, v3(0, yb - 0.25, 0), solidMat("#3fbf4f", { e: 0.4, a: 0.55 }), null, { rz: Math.PI / 2, tess: 24 }); noGlow(lc); o.push(lc);
     NE.ps = supply(v3(8.6, YB + 1.2, -0.6), INFO.supply, o);
     const yw = YB + 0.17; NE.wN = [NE.ps.pN, v3(NE.ps.pN.x, yw, NE.ps.pN.z), v3(-EX, yw, NE.ps.pN.z), v3(-EX, yw, 0), v3(-EX, yb + 0.15, 0)];
     NE.wP = [v3(EX, yb + 0.15, 0), v3(EX, yw + 0.12, 0), v3(EX, yw + 0.12, -1.3), v3(NE.ps.pP.x, yw + 0.12, -1.3), v3(NE.ps.pP.x, yw + 0.12, NE.ps.pP.z), NE.ps.pP];
@@ -580,7 +597,7 @@ function updElec(t, dt) {
   NE.fN.set(WT * sp, on); NE.fP.set(WT * sp, on);   // 전자: (−)단자 → (−)극, (+)극 → (+)단자
   if (key === "cu") {
     const m = (ne / 2) * 63.55, k = clamp(m / 0.296); NE.shM.alpha = clamp(k * 2.2); NE.sh.setEnabled(k > 0.003); const sc = 1 + 0.12 * k; NE.sh.scaling.set(sc, 1, sc);
-    NE.lq.set(mixC("#7fc0e8", "#2f9ad8", 1 - 0.19 * k), 0.42 - 0.08 * k);
+    NE.lq.set(mixC("#8fd2dc", "#16a6b6", 1 - 0.19 * k), 0.58 - 0.1 * k);   // Cu²⁺ 가 줄어 푸른빛이 조금 옅어진다
     for (let q = 0; q < 70; q++) { if (!run) { NE.bub.hide(q); continue; } const p = frac(hsh(q, 1) + WT * (0.45 + 0.3 * hsh(q, 2))), y0 = YB + 0.4 + hsh(q, 3) * (YL - YB - 1.0), a = hsh(q, 4) * 6.28, rr0 = 0.34 + 0.25 * p; NE.bub.put(q, v3(EX + rr0 * Math.cos(a) + 0.06 * Math.sin(WT * 5 + q), lerp(y0, YL - 0.1, p), rr0 * Math.sin(a)), 0.05 + 0.05 * hsh(q, 5) + 0.04 * p); }
     NE.bub.flush();
     for (let q = 0; q < 30; q++) { if (!on) { NE.ic.hide(q); continue; } const p = frac(hsh(q, 11) + WT * 0.18), a = Math.sin(Math.PI * p); NE.ic.put(q, v3(lerp(3.4, -EX + 0.45, p), YB + 0.7 + hsh(q, 12) * 3.9, (hsh(q, 13) - 0.5) * 5), 0.13 * a, COL.cu2); }
@@ -588,8 +605,10 @@ function updElec(t, dt) {
     NE.ic.flush(); NE.ia.flush();
   } else {
     const vH = (ne / 2) * GV, vO = (ne / 4) * GV, hH = (vH / 50) * 6, hO = (vO / 50) * 6, yb = NE.yb, yt = NE.yt - 0.2;
-    const setCol = (L, h, hex, k) => { const y1 = Math.max(yb + 0.3, yt - h); L.m.scaling.y = (y1 - yb) / (yt - yb); L.m.position.y = (yb + y1) / 2; L.set(mixC("#4cbf5a", hex, k), 0.45); };
-    const kc = clamp(ne / 0.0037) ** 0.7; setCol(NE.cL, hH, "#3f6fff", kc); setCol(NE.cR, hO, "#f2d23a", kc);
+    // 관 속 용액: 아래(전극 쪽)는 바뀐 색, 위는 아직 초록. 경계는 시간이 지나며 위로 올라간다
+    const span = (L, y0, y1) => { L.m.setEnabled(y1 - y0 > 0.02); L.m.scaling.y = Math.max(0.001, (y1 - y0) / (yt - yb)); L.m.position.y = (y0 + y1) / 2; };
+    const fr = clamp(ne / 0.0037 * 1.8) ** 0.65, cols = (G, Bt, h) => { const y1 = Math.max(yb + 0.3, yt - h), yf = yb + (y1 - yb) * fr; span(Bt, yb, yf); span(G, yf, y1); G.s.setEnabled(y1 - yf > 0.02); Bt.s.setEnabled(y1 - yf <= 0.02); };
+    cols(NE.cL, NE.bL, hH); cols(NE.cR, NE.bR, hO);
     const rise = 1.5 * clamp((hH + hO) / 7.5);   // 밀려난 용액은 위쪽 둥근 저장관으로 올라간다
     NE.cM.m.scaling.y = (6.0 + rise - (yb - 0.6)) / (6.0 - (yb - 0.6)); NE.cM.m.position.y = (yb - 0.6 + 6.0 + rise) / 2;
     NE.tH.el.textContent = `수소 ${vH.toFixed(1)} mL`; NE.tO.el.textContent = `산소 ${vO.toFixed(1)} mL`;
@@ -726,6 +745,8 @@ const INFO = {
   hof: H`<b>호프만 전기 분해 장치</b> — 두 눈금관 위쪽에 기체가 모이고, 밀려난 용액은 가운데 관으로 올라간다.`,
   stopper: H`<b>고무마개</b> — 백금 전극의 도선이 이 마개를 지나 전원에 이어진다.`,
   pt: H`<b>백금 전극</b> — 반응하지 않는 전극. 물이 이 표면에서 전자를 얻거나 잃는다.`,
+  btbB: H`<b>(−)극 둘레: 파랗게 변한 BTB</b> — $2\text{H}_2\text{O} + 2e^- \to \text{H}_2 + 2\text{OH}^-$ 로 생긴 $\text{OH}^-$ 때문에 염기성이 되어 BTB가 파랑으로 바뀐다. 색은 전극 둘레에서 시작해 위로 번진다.`,
+  btbY: H`<b>(+)극 둘레: 노랗게 변한 BTB</b> — $2\text{H}_2\text{O} \to \text{O}_2 + 4\text{H}^+ + 4e^-$ 로 생긴 $\text{H}^+$ 때문에 산성이 되어 BTB가 노랑으로 바뀐다.`,
   btb: H`<b>황산 나트륨 수용액 + BTB</b> — $\text{Na}_2\text{SO}_4$ 는 전류가 잘 흐르게 하고, $\text{Na}^+$ 과 $\text{SO}_4^{2-}$ 은 물보다 반응하기 어려워 물만 분해된다. BTB는 중성에서 초록, 산성에서 노랑, 염기성에서 파랑이다.`,
   gas: H`<b>기체 기포</b> — (−)극에서는 수소, (+)극에서는 산소가 생긴다. 같은 전하량에서 수소 분자 수는 산소의 2배이다.`,
 };

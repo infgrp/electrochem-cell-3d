@@ -54,7 +54,8 @@ function cellAnim(C, s, t) {
   const ph = WT * (s.sp ?? 1.6) * s.dir; C.flow.set(ph, s.on > 0.5);
   const cur = s.on > 0.5 && s.showCur; C.arr.forEach((m) => m.setEnabled(cur));
   if (cur) { const d = s.dir, top = WY + 0.62; placeArrow(C.arr[0], v3(XL - 0.62, 6.2, 0), v3(0, -d, 0)); placeArrow(C.arr[1], v3(-5.2, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[2], v3(4.6, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[3], v3(XR + 0.62, 6.2, 0), v3(0, d, 0)); }
-  const bb = s.br || 0; C.bn.position.set(12.0 * smooth(0.35, 0.7, bb), 5.3 * smooth(0, 0.35, bb) - 7.5 * smooth(0.7, 1, bb), 0);   // 들어 올려 오른쪽 책상 위에 내려놓는다
+  // 들어 올려(비커 테두리보다 높이) 90° 돌리며 오른쪽 비커 너머로 옮긴 뒤 책상 위에 세워 둔다 — 어느 비커에도 닿지 않는다
+  const bb = s.br || 0, mv = smooth(0.35, 0.7, bb); C.bn.position.set(11.6 * mv, 6.2 * smooth(0, 0.35, bb) - 8.35 * smooth(0.7, 1, bb), 0.5 * mv); C.bn.rotation.y = (Math.PI / 2) * mv;
   const bOn = s.on > 0.5 && !(s.br > 0.02) && s.bridgeIons;
   C.brK.set(WT * 0.55 * s.dir, bOn); C.brN.set(-WT * 0.55 * s.dir, bOn);
   if (s.frL !== undefined) C.plL.change(s.frL, METAL[C.Lk].dep); if (s.frR !== undefined) C.plR.change(s.frR, METAL[C.Rk].dep);
@@ -84,7 +85,7 @@ function cellTags(C, tg) {
   const L = METAL[C.Lk], R = METAL[C.Rk];
   tg.push(tag(`${L.n}판`, v3(XL - 2.3, 5.7, 0), "val"), tag(`${R.n}판`, v3(XR + 2.3, 5.7, 0), "val"));
   tg.push(tag(`${L.sol} 수용액`, v3(XL, YB + 0.5, -3.4), "dim"), tag(`${R.sol} 수용액`, v3(XR, YB + 0.5, -3.4), "dim"));
-  tg.push(tag("염다리 (KNO₃)", () => (C.bn.position.y > 0.5 || C.bn.position.x > 0.5 ? v3(C.bn.position.x + 3.4, 5.75 + C.bn.position.y, 1.7) : v3(0, 5.75, 1.7)), "val"));
+  tg.push(tag("염다리 (KNO₃)", () => (C.bn.position.y > 0.5 || C.bn.position.x > 0.5 ? v3(C.bn.position.x + 1.7, 5.75 + C.bn.position.y, C.bn.position.z) : v3(0, 5.75, 1.7)), "val"));
 }
 function dQ(t) { return t < 28 ? 0 : smooth(29, 38.5, t); }   // 시간이 지나는 정도(0~1): 전자 0.1 mol 까지
 function buildDan() {
