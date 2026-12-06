@@ -395,7 +395,7 @@ const METAL = {
   Zn: { n: "아연", E: -0.76, z: 2, M: 65.38, rho: 7.14, col: "#aab4c0", dep: "#6d7580", ion: H`\text{Zn}^{2+}`, sol: "ZnSO₄", sc: "#dfe9f2", sa: 0.13 },
   Fe: { n: "철", E: -0.44, z: 2, M: 55.85, rho: 7.87, col: "#8c939c", dep: "#5d5048", ion: H`\text{Fe}^{2+}`, sol: "FeSO₄", sc: "#a8e09a", sa: 0.26 },
   Pb: { n: "납", E: -0.13, z: 2, M: 207.2, rho: 11.34, col: "#727a8a", dep: "#4e5462", ion: H`\text{Pb}^{2+}`, sol: "Pb(NO₃)₂", sc: "#dfe9f2", sa: 0.13 },
-  Cu: { n: "구리", E: 0.34, z: 2, M: 63.55, rho: 8.96, col: "#d9804a", dep: "#a4553a", ion: H`\text{Cu}^{2+}`, sol: "CuSO₄", sc: "#2a86ff", sa: 0.46 },
+  Cu: { n: "구리", E: 0.34, z: 2, M: 63.55, rho: 8.96, col: "#d9804a", dep: "#a4553a", ion: H`\text{Cu}^{2+}`, sol: "CuSO₄", sc: "#2a86ff", sa: 0.34 },
   Ag: { n: "은", E: 0.8, z: 1, M: 107.87, rho: 10.49, col: "#e4e8ee", dep: "#b9bcc2", ion: H`\text{Ag}^{+}`, sol: "AgNO₃", sc: "#dfe9f2", sa: 0.13 } };
 // 판의 크기: 2.6 cm × 8 cm, 두께 0.067 cm 인 금속 박(그림에서는 두께를 0.35로 키워 그린다). 잠기는 비율 0.55
 const PL_W = 2.6, PL_H = 8, PL_T = 0.35, SUB = 0.55, PL_V = 2.6 * 8 * 0.067;
@@ -552,8 +552,8 @@ function cellAnim(C, s, t) {
   C.sw.set(s.sw ?? s.on); C.bl.set(s.bulb ?? 0); C.mt.set(s.Vtxt, s.sub);
   const ph = WT * (s.sp ?? 1.6) * s.dir; C.flow.set(ph, s.on > 0.5);
   const cur = s.on > 0.5 && s.showCur; C.arr.forEach((m) => m.setEnabled(cur));
-  if (cur) { const d = s.dir, top = WY + 0.62; placeArrow(C.arr[0], v3(XL - 0.62, 6.2, 0), v3(0, d, 0)); placeArrow(C.arr[1], v3(-5.2, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[2], v3(4.6, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[3], v3(XR + 0.62, 6.2, 0), v3(0, -d, 0)); }
-  const bb = s.br || 0; C.bn.position.set(0, 5.6 * smooth(0, 0.55, bb), 5.5 * smooth(0.45, 1, bb));
+  if (cur) { const d = s.dir, top = WY + 0.62; placeArrow(C.arr[0], v3(XL - 0.62, 6.2, 0), v3(0, -d, 0)); placeArrow(C.arr[1], v3(-5.2, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[2], v3(4.6, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[3], v3(XR + 0.62, 6.2, 0), v3(0, d, 0)); }
+  const bb = s.br || 0; C.bn.position.set(12.0 * smooth(0.35, 0.7, bb), 5.3 * smooth(0, 0.35, bb) - 7.5 * smooth(0.7, 1, bb), 0);   // 들어 올려 오른쪽 책상 위에 내려놓는다
   const bOn = s.on > 0.5 && !(s.br > 0.02) && s.bridgeIons;
   C.brK.set(WT * 0.55 * s.dir, bOn); C.brN.set(-WT * 0.55 * s.dir, bOn);
   if (s.frL !== undefined) C.plL.change(s.frL, METAL[C.Lk].dep); if (s.frR !== undefined) C.plR.change(s.frR, METAL[C.Rk].dep);
@@ -578,12 +578,12 @@ const ST_D = [
   { n: "염다리의 구실", t0: 18, d: H`아연 쪽 용액에는 $\text{Zn}^{2+}$ 이 늘어 (+)전하가, 구리 쪽 용액에는 $\text{Cu}^{2+}$ 가 줄어 (−)전하가 남으려 한다. 염다리의 $\text{NO}_3^-$(주황)은 아연 쪽으로, $\text{K}^+$(보라)는 구리 쪽으로 옮겨 가 두 용액의 전하 균형을 맞춘다.` },
   { n: "시간이 지나면", t0: 28, d: H`50 mA로 약 54시간 동안 전자 0.1 mol이 흐르면 아연판은 3.27 g 가벼워지고 구리판은 3.18 g 무거워진다. $\text{Cu}^{2+}$ 가 절반으로 줄어 푸른색이 옅어지고, 전압은 조금(1.10 → 1.09 V) 줄어든다.` },
   { n: "염다리를 빼면", t0: 40, d: H`염다리를 빼면 두 용액 사이에 이온이 지나갈 길이 끊겨 회로가 열린다. 전자가 더 흐르지 못해 전구가 꺼지고, 전압계도 0 V를 가리킨다. 염다리는 <b>회로를 완성</b>하고 <b>전하 균형</b>을 맞추는 부품이다.` }];
-const CAM_D = [[v3(0, 3.6, 0), 34, -Math.PI / 2 - 0.22, 1.3], [v3(0, 4.2, 0), 33, -Math.PI / 2 - 0.1, 1.26], [v3(0, 3.6, 0), 32, -Math.PI / 2 + 0.3, 1.24], [v3(0, 2.8, 0), 32, -Math.PI / 2 + 0.85, 1.24], [v3(0, 5.2, 0), 37, -Math.PI / 2 - 0.25, 1.28]];
+const CAM_D = [[v3(0, 3.6, 0), 34, -Math.PI / 2 - 0.22, 1.3], [v3(0, 4.2, 0), 33, -Math.PI / 2 - 0.1, 1.26], [v3(0, 4.6, 0), 34, -Math.PI / 2 + 0.3, 1.24], [v3(0, 3.6, 0), 37, -Math.PI / 2 + 0.85, 1.24], [v3(3.6, 4.4, 0), 40, -Math.PI / 2 - 0.12, 1.28]];
 function cellTags(C, tg) {
   const L = METAL[C.Lk], R = METAL[C.Rk];
   tg.push(tag(`${L.n}판`, v3(XL - 2.3, 5.7, 0), "val"), tag(`${R.n}판`, v3(XR + 2.3, 5.7, 0), "val"));
   tg.push(tag(`${L.sol} 수용액`, v3(XL, YB + 0.5, -3.4), "dim"), tag(`${R.sol} 수용액`, v3(XR, YB + 0.5, -3.4), "dim"));
-  tg.push(tag("염다리 (KNO₃)", () => (C.bn.position.y > 0.5 ? v3(XL + 0.4, 2.6 + C.bn.position.y, 1.7 + C.bn.position.z) : v3(0, 5.75, 1.7)), "val"));
+  tg.push(tag("염다리 (KNO₃)", () => (C.bn.position.y > 0.5 || C.bn.position.x > 0.5 ? v3(C.bn.position.x + 3.4, 5.75 + C.bn.position.y, 1.7) : v3(0, 5.75, 1.7)), "val"));
 }
 function dQ(t) { return t < 28 ? 0 : smooth(29, 38.5, t); }   // 시간이 지나는 정도(0~1): 전자 0.1 mol 까지
 function buildDan() {
@@ -593,12 +593,12 @@ function buildDan() {
   ND.tg.push(tag(H`$\text{Zn} \to \text{Zn}^{2+} + 2e^-$`, win(8, 99, () => v3(XL, -1.6, -3.6)), "big"), tag(H`$\text{Cu}^{2+} + 2e^- \to \text{Cu}$`, win(8, 99, () => v3(XR, -1.6, -3.6)), "big"));
   ND.tg.push(tag("전자 e⁻ →", win(8, 40, () => v3(-4.6, WY + 1.25, 0)), "hot"), tag("← 전류", win(8, 40, () => v3(4.4, WY + 1.25, 0)), "na"));
   ND.tg.push(tag("NO₃⁻ ← 아연 쪽으로", win(18, 28, () => v3(-3.2, 3.2, 1.7)), "val"), tag("구리 쪽으로 → K⁺", win(18, 28, () => v3(3.2, 3.2, 1.7)), "val"));
-  ND.tg.push(tag("", () => (TL.t >= 28 && TL.t < 40 ? v3(0, -3.2, -4.6) : null), "big"));
+  ND.tg.push(tag("", () => (TL.t >= 28 && TL.t < 40 ? v3(XL - 3.2, WY + 4.4, 0) : null), "big"));
   ND.clock = ND.tg[ND.tg.length - 1];
 }
 function danState(t) {
   const k = dQ(t), ne = 0.1 * k, zn = ZN0 - (ne / 2) * 65.38, cu = CU0 + (ne / 2) * 63.55, cCu = 1 - ne / 2 / 0.1, cZn = 1 + ne / 2 / 0.1;
-  const br = smooth(40.5, 42.5, t), on = t >= 8.6 ? 1 : 0, E = br > 0.5 ? 0 : nernst(1.1, 2, cZn, cCu);
+  const br = smooth(40.5, 44.5, t), on = t >= 8.6 ? 1 : 0, E = br > 0.06 ? 0 : nernst(1.1, 2, cZn, cCu);
   return { k, ne, zn, cu, cCu, cZn, br, on, E, hrs: (ne * FAR) / 0.05 / 3600 };
 }
 function updDan(t, dt) {
@@ -658,18 +658,19 @@ function buildMicro() {
   tg.push(tag(H`$\text{Cu}^{2+} + 2e^- \to \text{Cu}$`, () => (NMi.z === "cu" && NMi.mic > 0.5 ? MI_C.cu.add(v3(-2.0, 0.55, -0.4)) : null), "big"));
   NMi.tC = tag(H`$\text{Cu}^{2+}$`, () => null, "hot"); NMi.tS = tag(H`$\text{SO}_4^{2-}$ (그대로)`, () => null, "val"); NMi.tE2 = tag("도선에서 온 전자 ↓", () => (NMi.z === "cu" && NMi.mic > 0.5 ? MI_C.cu.add(v3(-0.55, 1.05, -0.4)) : null), "hot"); tg.push(NMi.tC, NMi.tS, NMi.tE2);
   tg.push(tag(H`$\text{K}^+$ → 구리 쪽으로`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(0.35, 0.5, -0.2)) : null), "k"), tag(H`아연 쪽으로 ← $\text{NO}_3^-$`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(-0.7, -0.62, -0.2)) : null), "hot"));
-  tg.push(tag(H`$\text{Zn} + \text{Cu}^{2+} \to \text{Zn}^{2+} + \text{Cu}$`, win(48, 99, () => v3(0, WY + 6.2, 0)), "big"));
+  tg.push(tag(H`$\text{Zn} + \text{Cu}^{2+} \to \text{Zn}^{2+} + \text{Cu}$`, win(48, 99, () => v3(0, YB - 0.2, -6.2)), "big"));
   NMi.z = null; NMi.dv = null;
 }
 // 카메라: 반지름을 로그로 보간해 쑥 들어간다
 function diveTo(c, ms) { camTw = null; NMi.dv = { t: 0, d: ms / 1000, f: { tg: camera.target.clone(), r: camera.radius, a: camera.alpha, b: camera.beta }, to: { tg: c[0].clone(), r: c[1] > 6 ? fitR(c[1]) : c[1], a: c[2], b: c[3] } }; }
 function stepDive(dt) {
   const d = NMi.dv; if (!d) return; d.t += dt; const k = smooth(0, 1, d.t / d.d), kr = Math.log(d.to.r / d.f.r);
-  const kt = d.to.r < d.f.r ? Math.min(1, k * 1.6) : Math.max(0, k * 1.6 - 0.6);   // 들어갈 때는 목표를 먼저 맞추고, 나올 때는 나중에 맞춘다
-  camera.target = V.Lerp(d.f.tg, d.to.tg, kt); camera.radius = d.f.r * Math.exp(kr * k); camera.alpha = lerp(d.f.a, d.to.a, k); camera.beta = lerp(d.f.b, d.to.b, k);
+  const hop = d.f.r < 6 && d.to.r < 6 && V.Distance(d.f.tg, d.to.tg) > 1;   // 확대 화면끼리 옮길 때는 판을 뚫고 지나가지 않도록 한 번 빠져나왔다 들어간다
+  const kt = hop ? k : d.to.r < d.f.r ? Math.min(1, k * 1.6) : Math.max(0, k * 1.6 - 0.6);   // 들어갈 때는 목표를 먼저 맞추고, 나올 때는 나중에 맞춘다
+  camera.target = V.Lerp(d.f.tg, d.to.tg, kt); camera.radius = d.f.r * Math.exp(kr * k) * (hop ? 1 + 5 * Math.sin(Math.PI * k) : 1); camera.alpha = lerp(d.f.a, d.to.a, k); camera.beta = lerp(d.f.b, d.to.b, k);
   if (d.t >= d.d) NMi.dv = null;
 }
-function miCount(t) { const i = stageIdx(t), tau = t - ST_MI[i].t0, z = ST_MI[i].z; let n = 0; if (z === "zn" || z === "cu") for (let e = 0; e < 18; e++) if (tau >= 2.4 + e * 0.5 + (z === "cu" ? 2.6 : 0)) n++; return { z, n }; }
+function miCount(t) { const i = stageIdx(t), tau = t - ST_MI[i].t0, z = ST_MI[i].z; let n = 0; if (z === "zn" || z === "cu") for (let e = 0; e < 18; e++) if (tau >= 2.4 + e * (z === "cu" ? 0.4 : 0.5) + (z === "cu" ? 2.6 : 0)) n++; return { z, n }; }
 function updMicro(t, dt) {
   WT += dt; stepDive(dt); const C = NMi.C, i = stageIdx(t), st = ST_MI[i], tau = t - st.t0;
   NMi.z = st.z; const mic = st.z && st.z !== "wire" ? 1 - smooth(5.2, 9, camera.radius) : 0; NMi.mic = mic;
@@ -693,7 +694,7 @@ function updMicro(t, dt) {
   const cOn = st.z === "cu"; NMi.cA.show(cOn); NMi.cIon.show(cOn); NMi.so4.show(cOn);
   let tc = null;
   if (cOn) {
-    NMi.cEv.forEach((p, e) => { const t0 = 2.4 + e * 0.5, u = (tau - t0) / 2.6; let q;
+    NMi.cEv.forEach((p, e) => { const t0 = 2.4 + e * 0.4, u = (tau - t0) / 2.6; let q;
       if (u < -1.2) { NMi.cIon.hide(e); } else if (u < 1) { const w = smooth(-1.2, 1, u), st0 = p.add(v3(0.5 * Math.sin(e * 2.3), 0.35 * Math.cos(e * 1.3), -1.5)); q = V.Lerp(st0, p, w).add(v3(0.04 * Math.sin(WT * 2 + e), 0.04 * Math.cos(WT * 1.7 + e), 0)); NMi.cIon.put(e, q, RA * 0.57, COL.cu2); if (e === 2 && u < 0.9) tc = q.add(v3(0, 0.15, 0)); }
       else NMi.cIon.put(e, p, RA * lerp(0.57, 0.98, smooth(1, 1.35, u)), mixC(COL.cu2, COL.cu, smooth(1, 1.3, u)).asArray());
       [0, 1].forEach((k) => { const ue = (u + 0.9) / 1.9, top = v3(p.x + (k - 0.5) * 0.3, MI_C.cu.y + 1.15, p.z + 0.3); if (ue > 0 && ue < 1) NMi.el.put(2 * e + k, V.Lerp(top, p.add(v3((k - 0.5) * 0.09, 0.05, 0.08)), smooth(0, 1, ue)), 0.036, "#ffffff"); else NMi.el.hide(2 * e + k); });
@@ -726,10 +727,10 @@ const ST_V = [
   { n: "분극: 전압이 떨어진다", t0: 18, d: H`수소 기포가 구리판 표면을 덮으면 $\text{H}^+$ 이 전극에 닿기 어려워지고, 기포 자체도 전류를 막는다. 그래서 전압이 금방 떨어지고 전구가 어두워진다. 이것을 <b>분극</b>이라 한다.` },
   { n: "감극제를 넣으면", t0: 30, d: H`과산화 수소($\text{H}_2\text{O}_2$) 같은 <b>감극제</b>를 넣으면 구리판에서 $\text{H}^+$ 대신 $\text{H}_2\text{O}_2$ 가 전자를 받아 물이 된다. 수소 기체가 생기지 않으니 기포가 사라지고 전압이 되살아난다.` },
   { n: "다니엘 전지와 견주기", t0: 40, d: H`다니엘 전지는 (+)극에서 $\text{Cu}^{2+}$ 가 환원되어 고체 구리가 붙을 뿐 기체가 생기지 않는다. 또 아연이 $\text{Cu}^{2+}$ 와 직접 만나지 않도록 용액을 염다리로 나누었다. 그래서 분극 없이 전압이 오래 유지된다.` }];
-const CAM_V = [[v3(0, 3.6, 0), 30, -Math.PI / 2 - 0.25, 1.3], [v3(0, 3.6, 0), 29, -Math.PI / 2 + 0.15, 1.28], [v3(VX * 0.7, 0.6, 0), 21, -Math.PI / 2 + 0.32, 1.32], [v3(VX * 0.5, 3.8, 0), 29.5, -Math.PI / 2 + 0.25, 1.3], [v3(0, 3.6, 0), 30, -Math.PI / 2 - 0.2, 1.3]];
-const vPol = (t) => 0.4 + 0.56 * Math.exp(-Math.max(0, t - 7.6) / 3.4);
+const CAM_V = [[v3(0, 3.6, 0), 30, -Math.PI / 2 - 0.25, 1.3], [v3(0, 4.4, 0), 31, -Math.PI / 2 + 0.15, 1.28], [v3(VX * 0.7, 0.6, 0), 21, -Math.PI / 2 + 0.32, 1.32], [v3(VX * 0.5, 4.6, 0), 31.5, -Math.PI / 2 + 0.25, 1.3], [v3(0, 4.4, 0), 31.5, -Math.PI / 2 - 0.2, 1.3]];
+const vPol = (t) => 0.4 + 0.56 * Math.exp(-Math.max(0, t - 13) / 3.4);   // 기포가 쌓이기 시작하면(약 13 s) 전압이 떨어진다
 function voltaV(t) { if (t < 7.6) return 0.96; const rec = smooth(31.5, 35, t); return vPol(t) + (0.9 - vPol(t)) * rec; }
-const voltaCover = (t) => (t < 7.6 ? 0 : 1 - Math.exp(-(t - 7.6) / 4.2)) * (1 - smooth(31.5, 34.5, t));
+const voltaCover = (t) => (t < 10 ? 0 : 1 - Math.exp(-(t - 10) / 4.2)) * (1 - smooth(31.5, 34.5, t));
 function buildVolta() {
   sweep(); setGlow(); dropObjs(NV.o); for (const k in NV) delete NV[k]; NV.o = []; NV.tg = []; const o = NV.o, tg = NV.tg;
   o.push(bench()); const bk = beaker(0, 0, VB_D, BK_H, INFO.beaker); o.push(...bk);
@@ -816,7 +817,7 @@ function setupE(key) {
     const sh = B.MeshBuilder.CreateCylinder("cuSh", { diameter: 0.66, height: YL - (PLY - 4) - 0.1, tessellation: 40, subdivisions: 30, updatable: true }, scene);
     const p = sh.getVerticesData(B.VertexBuffer.PositionKind); for (let k = 0; k < p.length; k += 3) { const a = Math.atan2(p[k + 2], p[k]), r = Math.hypot(p[k], p[k + 2]); if (r < 0.01) continue; const f = 1 + 0.12 * vnoise(a * 3 + 9, p[k + 1] * 4, 3) + 0.08 * vnoise(a * 9, p[k + 1] * 11, 4); p[k] *= f; p[k + 2] *= f; }
     sh.updateVerticesData(B.VertexBuffer.PositionKind, p); const nr = []; B.VertexData.ComputeNormals(p, sh.getIndices(), nr); sh.updateVerticesData(B.VertexBuffer.NormalKind, nr);
-    sh.position.set(-EX, (YL + PLY - 4) / 2 - 0.05, 0); NE.shM = solidMat("#a8401c", { e: 0.35, s: 0.4, a: 0.999 }); NE.shM.alpha = 0; sh.material = NE.shM; sh.metadata = { info: INFO.cuDep }; noGlow(sh); o.push(sh); NE.sh = sh;
+    sh.position.set(-EX, (YL + PLY - 4) / 2 - 0.05, 0); NE.shM = solidMat("#b4532a", { e: 0.12, s: 0.55, p: 30, a: 0.999 }); NE.shM.alpha = 0; sh.material = NE.shM; sh.metadata = { info: INFO.cuDep }; noGlow(sh); o.push(sh); NE.sh = sh;
     NE.ps = supply(v3(0, WY + 0.6, 0), INFO.supply, o);
     const top = PLY + 4;
     NE.wN = [NE.ps.pN, v3(NE.ps.pN.x, NE.ps.pN.y - 0.2, -1.35), v3(-EX, WY - 1.2, -0.4), v3(-EX, top, 0)]; NE.wP = [v3(EX, top, 0), v3(EX, WY - 1.2, -0.4), v3(NE.ps.pP.x, NE.ps.pP.y - 0.2, -1.35), NE.ps.pP];
@@ -851,7 +852,7 @@ function setupE(key) {
     NE.bm = bubbleMat(); NE.bub = new Balls(90, INFO.gas, { mat: NE.bm, seg: 10 }); o.push(NE.bub);
     tg.push(tag("(−)극 · 수소", v3(-EX - 2.0, yt - 0.6, 0), "hot"), tag("(+)극 · 산소", v3(EX + 2.0, yt - 0.6, 0), "hot"), tag("직류 전원", v3(8.6, YB + 3.0, -0.6), "dim"));
     NE.tH = tag("", () => (TL.t >= 21 ? v3(-EX - 2.0, yt - 1.7, 0) : null), "val"); NE.tO = tag("", () => (TL.t >= 21 ? v3(EX + 2.0, yt - 1.7, 0) : null), "val"); tg.push(NE.tH, NE.tO);
-    tg.push(tag(H`$2\text{H}_2\text{O} + 2e^- \to \text{H}_2 + 2\text{OH}^-$`, v3(-EX - 2.8, -1.0, -2.2), "big"), tag(H`$2\text{H}_2\text{O} \to \text{O}_2 + 4\text{H}^+ + 4e^-$`, v3(EX + 3.0, -1.0, -2.2), "big"));
+    tg.push(tag(H`$2\text{H}_2\text{O} + 2e^- \to \text{H}_2 + 2\text{OH}^-$`, v3(-EX - 2.6, YB + 0.6, -3.4), "big"), tag(H`$2\text{H}_2\text{O} \to \text{O}_2 + 4\text{H}^+ + 4e^-$`, v3(EX + 1.6, YB + 0.6, -3.4), "big"));
     tg.push(tag("BTB: 염기성 → 파랑", win(24, 99, () => v3(-EX - 2.1, 1.0, 0)), "dim"), tag("BTB: 산성 → 노랑", win(24, 99, () => v3(EX + 2.1, 1.0, 0)), "dim"));
   }
 }
@@ -873,7 +874,8 @@ function updElec(t, dt) {
     const vH = (ne / 2) * GV, vO = (ne / 4) * GV, hH = (vH / 50) * 6, hO = (vO / 50) * 6, yb = NE.yb, yt = NE.yt - 0.2;
     const setCol = (L, h, hex, k) => { const y1 = Math.max(yb + 0.3, yt - h); L.m.scaling.y = (y1 - yb) / (yt - yb); L.m.position.y = (yb + y1) / 2; L.set(mixC("#4cbf5a", hex, k), 0.45); };
     const kc = clamp(ne / 0.0037) ** 0.7; setCol(NE.cL, hH, "#3f6fff", kc); setCol(NE.cR, hO, "#f2d23a", kc);
-    const rise = 1.5 * clamp((hH + hO) / 7.5);   // 밀려난 용액은 위쪽 둥근 저장관으로 올라간다 NE.cM.m.scaling.y = (6.0 + rise - (yb - 0.6)) / (6.0 - (yb - 0.6)); NE.cM.m.position.y = (yb - 0.6 + 6.0 + rise) / 2;
+    const rise = 1.5 * clamp((hH + hO) / 7.5);   // 밀려난 용액은 위쪽 둥근 저장관으로 올라간다
+    NE.cM.m.scaling.y = (6.0 + rise - (yb - 0.6)) / (6.0 - (yb - 0.6)); NE.cM.m.position.y = (yb - 0.6 + 6.0 + rise) / 2;
     NE.tH.el.textContent = `수소 ${vH.toFixed(1)} mL`; NE.tO.el.textContent = `산소 ${vO.toFixed(1)} mL`;
     for (let q = 0; q < 90; q++) { const L = q < 60, x = L ? -EX : EX, top = yt - (L ? hH : hO); if (!run) { NE.bub.hide(q); continue; } const p = frac(hsh(q, 21) + WT * (0.5 + 0.3 * hsh(q, 22))), a = hsh(q, 23) * 6.28, rr0 = 0.18 + 0.32 * hsh(q, 24); NE.bub.put(q, v3(x + rr0 * Math.cos(a), lerp(yb + 0.9, top, p), rr0 * Math.sin(a) * 0.6), 0.04 + 0.03 * hsh(q, 25)); }
     NE.bub.flush();
@@ -940,10 +942,10 @@ function ladder(g, W, Hh, an, ca, opt = {}) {
   g.beginPath(); g.moveTo(xl - 14, yb + 10); g.lineTo(xl + 2, yb + 4); g.moveTo(xl - 14, Bm - 16); g.lineTo(xl + 2, Bm - 22); g.stroke();
   g.font = `23px ${F}`; g.fillStyle = "#dfe8f5"; g.textAlign = "left"; g.fillText(opt.title || "표준 환원 전위 (V)", 14, 28); g.font = `17px ${F}`; g.fillStyle = "#9fb3cc"; g.fillText("위로 갈수록 전자를 잘 받는다(환원되기 쉽다)", 14, 56);
   g.setLineDash([6, 6]); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2; g.beginPath(); g.moveTo(xl, Y(0)); g.lineTo(xl + xw, Y(0)); g.stroke(); g.setLineDash([]);
-  g.font = `14px ${F}`; g.fillStyle = "#9fb3cc"; g.textAlign = "left"; g.fillText("H⁺/H₂", xl + 3, Y(0) - 5); g.fillText("0.00", xl + xw + 10, Y(0) - 1);
+  g.font = `16px ${F}`; g.fillStyle = "#9fb3cc"; g.textAlign = "left"; g.fillText("H⁺/H₂", xl + 3, Y(0) - 5); g.fillText("0.00", xl + xw + 10, Y(0) + 4);
   Object.entries(METAL).forEach(([k, m]) => { const y = Y(m.E), dy = k === "Pb" ? 11 : 6, hi = k === an || k === ca, col = k === an ? COL.ox : k === ca ? COL.red : "#7c8ea4";
     g.strokeStyle = col; g.lineWidth = hi ? 5 : 3; g.beginPath(); g.moveTo(xl, y); g.lineTo(xl + xw, y); g.stroke();
-    g.font = `${hi ? "bold 20px" : "18px"} ${F}`; g.fillStyle = hi ? "#fff" : "#a9b9cc"; g.textAlign = "right"; g.fillText(`${m.n} ${k}`, xl - 14, y + dy);
+    g.font = `${hi ? "bold 20px" : "18px"} ${F}`; g.fillStyle = hi ? "#fff" : "#a9b9cc"; g.textAlign = "right"; g.fillText(`${m.n} ${k}`, xl - 22, y + dy);
     g.textAlign = "left"; g.fillStyle = col; g.fillText(fx(m.E, 2), xl + xw + 10, y + dy); });
   if (an && ca && an !== ca) { const x = xl + xw / 2, ya = Y(METAL[an].E), yc = Y(METAL[ca].E); g.strokeStyle = "#ffd24a"; g.fillStyle = "#ffd24a"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, ya - 6); g.lineTo(x, yc + 16); g.stroke(); g.beginPath(); g.moveTo(x, yc + 5); g.lineTo(x - 9, yc + 19); g.lineTo(x + 9, yc + 19); g.fill();
     const ym = clamp((ya + yc) / 2, T + 30, Bm - 30); g.font = `bold 24px ${F}`; g.textAlign = "left"; g.fillText(`${Math.abs(METAL[ca].E - METAL[an].E).toFixed(2)} V`, xl + xw + 80, ym + 4); g.font = `16px ${F}`; g.fillStyle = "#9fb3cc"; g.fillText("= 전지의 전압", xl + xw + 80, ym + 28);
@@ -1045,7 +1047,7 @@ function graphDan(t, i) {
 }
 function graphMicro(t, i) {
   const c = gCanvas(); if (!c) return; const { g, W, Hh } = c, m = miCount(t), nZ = i >= 2 ? 18 : i === 1 ? m.n : 0, nC = i >= 4 ? 18 : i === 3 ? m.n : 0, nE = i === 3 ? 2 * nC : 2 * nZ;
-  gHead(g, "원자와 전자의 장부", "내놓은 전자 수 = 받은 전자 수");
+  gHead(g, "원자와 전자의 장부", i <= 2 ? "아연이 내놓은 전자는 도선을 지나 구리판으로 간다" : i === 3 ? "구리판에서 받는 전자 수가 내놓은 전자 수를 따라간다" : "내놓은 전자 수 = 받은 전자 수");
   bars(g, W, Hh, [["Zn → Zn²⁺", nZ, COL.zn2, String(nZ)], ["내놓은 e⁻", 2 * nZ, COL.e, String(2 * nZ)], ["받은 e⁻", 2 * nC, "#2f9fd8", String(2 * nC)], ["Cu²⁺ → Cu", nC, COL.cu, String(nC)]], 0, 40, [[0, "0"], [10, "10"], [20, "20"], [30, "30"], [40, "40"]]);
 }
 function graphVolta(t, i) {
@@ -1079,7 +1081,7 @@ const gCard = (h = 400, note = "") => `<section class="card"><h3>그래프</h3><
 const TABS = {
   dan: { name: "① 다니엘 전지", unit: "s", build: buildDan, update: updDan, dur: 50, stages: ST_D, cam: CAM_D[0], onStage: (i) => camFit(CAM_D[i], 1200), graph: graphDan,
     ui: (t, i) => hlRows("dtab", i, (s) => s),
-    meter: (t) => { const i = stageIdx(t), s = danState(t); return i === 3 ? ["흐른 전자", `${s.ne.toFixed(3)} mol`] : i === 4 ? ["전류", s.br > 0.5 ? "0 mA" : "50 mA"] : ["전압", s.E.toFixed(2) + " V"]; },
+    meter: (t) => { const i = stageIdx(t), s = danState(t); return i === 3 ? ["흐른 전자", `${s.ne.toFixed(3)} mol`] : i === 4 ? ["전류", s.br > 0.02 ? "0 mA" : "50 mA"] : ["전압", s.E.toFixed(2) + " V"]; },
     panel: () => `<section class="card"><h2>다니엘 전지</h2>
       <p>산화 환원 반응에서 오가는 전자를 도선으로 흐르게 하면 <b>화학 에너지가 전기 에너지</b>로 바뀐다. 아연과 구리를 서로 다른 용액에 넣고 염다리로 이은 다니엘 전지로 이 과정을 본다.</p>${lg([[METAL.Zn.col, "아연"], [COL.cu, "구리"], [COL.e, "전자"], [COL.cur, "전류"], [COL.k, "K⁺"], [COL.no3, "NO₃⁻"]])}</section>
       ${gCard()}
@@ -1154,7 +1156,7 @@ const TABS = {
       ${eqCard("식", [[H`Q = It`, "전하량(C) = 전류(A) × 시간(s)"], [H`n(e^-) = \frac{Q}{F},\quad F \approx 96500\ \text{C/mol}`, "전자 1 mol의 전하량이 패러데이 상수"], [H`2\text{H}_2\text{O} \to 2\text{H}_2 + \text{O}_2`, "물의 전기 분해 전체 반응. 전자 4 mol이 흐르면 수소 2 mol, 산소 1 mol"], [H`\text{CuCl}_2 \to \text{Cu} + \text{Cl}_2`, "염화 구리(II) 수용액의 전기 분해"]])}
       <section class="card"><h3>관련된 사실</h3>
         ${fact("패러데이 (1834)", "패러데이는 전기 분해로 생기는 물질의 양이 흐른 전하량에 비례한다는 법칙을 찾았다. 전극(electrode), 양극(anode), 음극(cathode), 이온(ion)이라는 말도 그가 휴얼과 함께 만들었다.")}
-        ${fact("알루미늄은 전기로 만든다", "알루미늄은 산화 알루미늄을 빙정석에 녹여 전기 분해해서 얻는다(홀–에루 공정, 1886). 그 전에는 금보다 비쌌지만 이 방법 덕분에 흔한 금속이 되었다. 지금도 세계 전력의 몇 퍼센트가 알루미늄 생산에 쓰인다.")}
+        ${fact("알루미늄은 전기로 만든다", "알루미늄은 산화 알루미늄을 빙정석에 녹여 전기 분해해서 얻는다(홀–에루 공정, 1886). 그 전에는 은보다 귀한 금속이었지만 이 방법 덕분에 값싸고 흔한 금속이 되었다. 지금도 세계 전력의 몇 퍼센트가 알루미늄 생산에 쓰인다.")}
         ${fact("수소 연료와 물의 전기 분해", "태양광·풍력의 전기로 물을 전기 분해하면 이산화 탄소를 내지 않고 수소를 만들 수 있다(그린 수소). 수소 연료 전지는 거꾸로 수소와 산소로 전기를 만든다.")}
         ${fact("염소 기체는 위험하다", "염소는 독성이 강한 기체로 제1차 세계 대전에서 독가스로 쓰이기도 했다. 학교에서 염화 구리(II) 수용액을 전기 분해할 때는 환기가 잘 되는 곳에서 짧게 하고 냄새를 직접 맡지 않는다.")}
       </section>

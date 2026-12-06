@@ -8,10 +8,10 @@ const ST_V = [
   { n: "분극: 전압이 떨어진다", t0: 18, d: H`수소 기포가 구리판 표면을 덮으면 $\text{H}^+$ 이 전극에 닿기 어려워지고, 기포 자체도 전류를 막는다. 그래서 전압이 금방 떨어지고 전구가 어두워진다. 이것을 <b>분극</b>이라 한다.` },
   { n: "감극제를 넣으면", t0: 30, d: H`과산화 수소($\text{H}_2\text{O}_2$) 같은 <b>감극제</b>를 넣으면 구리판에서 $\text{H}^+$ 대신 $\text{H}_2\text{O}_2$ 가 전자를 받아 물이 된다. 수소 기체가 생기지 않으니 기포가 사라지고 전압이 되살아난다.` },
   { n: "다니엘 전지와 견주기", t0: 40, d: H`다니엘 전지는 (+)극에서 $\text{Cu}^{2+}$ 가 환원되어 고체 구리가 붙을 뿐 기체가 생기지 않는다. 또 아연이 $\text{Cu}^{2+}$ 와 직접 만나지 않도록 용액을 염다리로 나누었다. 그래서 분극 없이 전압이 오래 유지된다.` }];
-const CAM_V = [[v3(0, 3.6, 0), 30, -Math.PI / 2 - 0.25, 1.3], [v3(0, 3.6, 0), 29, -Math.PI / 2 + 0.15, 1.28], [v3(VX * 0.7, 0.6, 0), 21, -Math.PI / 2 + 0.32, 1.32], [v3(VX * 0.5, 3.8, 0), 29.5, -Math.PI / 2 + 0.25, 1.3], [v3(0, 3.6, 0), 30, -Math.PI / 2 - 0.2, 1.3]];
-const vPol = (t) => 0.4 + 0.56 * Math.exp(-Math.max(0, t - 7.6) / 3.4);
+const CAM_V = [[v3(0, 3.6, 0), 30, -Math.PI / 2 - 0.25, 1.3], [v3(0, 4.4, 0), 31, -Math.PI / 2 + 0.15, 1.28], [v3(VX * 0.7, 0.6, 0), 21, -Math.PI / 2 + 0.32, 1.32], [v3(VX * 0.5, 4.6, 0), 31.5, -Math.PI / 2 + 0.25, 1.3], [v3(0, 4.4, 0), 31.5, -Math.PI / 2 - 0.2, 1.3]];
+const vPol = (t) => 0.4 + 0.56 * Math.exp(-Math.max(0, t - 13) / 3.4);   // 기포가 쌓이기 시작하면(약 13 s) 전압이 떨어진다
 function voltaV(t) { if (t < 7.6) return 0.96; const rec = smooth(31.5, 35, t); return vPol(t) + (0.9 - vPol(t)) * rec; }
-const voltaCover = (t) => (t < 7.6 ? 0 : 1 - Math.exp(-(t - 7.6) / 4.2)) * (1 - smooth(31.5, 34.5, t));
+const voltaCover = (t) => (t < 10 ? 0 : 1 - Math.exp(-(t - 10) / 4.2)) * (1 - smooth(31.5, 34.5, t));
 function buildVolta() {
   sweep(); setGlow(); dropObjs(NV.o); for (const k in NV) delete NV[k]; NV.o = []; NV.tg = []; const o = NV.o, tg = NV.tg;
   o.push(bench()); const bk = beaker(0, 0, VB_D, BK_H, INFO.beaker); o.push(...bk);

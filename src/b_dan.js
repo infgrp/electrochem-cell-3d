@@ -53,8 +53,8 @@ function cellAnim(C, s, t) {
   C.sw.set(s.sw ?? s.on); C.bl.set(s.bulb ?? 0); C.mt.set(s.Vtxt, s.sub);
   const ph = WT * (s.sp ?? 1.6) * s.dir; C.flow.set(ph, s.on > 0.5);
   const cur = s.on > 0.5 && s.showCur; C.arr.forEach((m) => m.setEnabled(cur));
-  if (cur) { const d = s.dir, top = WY + 0.62; placeArrow(C.arr[0], v3(XL - 0.62, 6.2, 0), v3(0, d, 0)); placeArrow(C.arr[1], v3(-5.2, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[2], v3(4.6, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[3], v3(XR + 0.62, 6.2, 0), v3(0, -d, 0)); }
-  const bb = s.br || 0; C.bn.position.set(0, 5.6 * smooth(0, 0.55, bb), 5.5 * smooth(0.45, 1, bb));
+  if (cur) { const d = s.dir, top = WY + 0.62; placeArrow(C.arr[0], v3(XL - 0.62, 6.2, 0), v3(0, -d, 0)); placeArrow(C.arr[1], v3(-5.2, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[2], v3(4.6, top, 0), v3(-d, 0, 0)); placeArrow(C.arr[3], v3(XR + 0.62, 6.2, 0), v3(0, d, 0)); }
+  const bb = s.br || 0; C.bn.position.set(12.0 * smooth(0.35, 0.7, bb), 5.3 * smooth(0, 0.35, bb) - 7.5 * smooth(0.7, 1, bb), 0);   // 들어 올려 오른쪽 책상 위에 내려놓는다
   const bOn = s.on > 0.5 && !(s.br > 0.02) && s.bridgeIons;
   C.brK.set(WT * 0.55 * s.dir, bOn); C.brN.set(-WT * 0.55 * s.dir, bOn);
   if (s.frL !== undefined) C.plL.change(s.frL, METAL[C.Lk].dep); if (s.frR !== undefined) C.plR.change(s.frR, METAL[C.Rk].dep);
@@ -79,12 +79,12 @@ const ST_D = [
   { n: "염다리의 구실", t0: 18, d: H`아연 쪽 용액에는 $\text{Zn}^{2+}$ 이 늘어 (+)전하가, 구리 쪽 용액에는 $\text{Cu}^{2+}$ 가 줄어 (−)전하가 남으려 한다. 염다리의 $\text{NO}_3^-$(주황)은 아연 쪽으로, $\text{K}^+$(보라)는 구리 쪽으로 옮겨 가 두 용액의 전하 균형을 맞춘다.` },
   { n: "시간이 지나면", t0: 28, d: H`50 mA로 약 54시간 동안 전자 0.1 mol이 흐르면 아연판은 3.27 g 가벼워지고 구리판은 3.18 g 무거워진다. $\text{Cu}^{2+}$ 가 절반으로 줄어 푸른색이 옅어지고, 전압은 조금(1.10 → 1.09 V) 줄어든다.` },
   { n: "염다리를 빼면", t0: 40, d: H`염다리를 빼면 두 용액 사이에 이온이 지나갈 길이 끊겨 회로가 열린다. 전자가 더 흐르지 못해 전구가 꺼지고, 전압계도 0 V를 가리킨다. 염다리는 <b>회로를 완성</b>하고 <b>전하 균형</b>을 맞추는 부품이다.` }];
-const CAM_D = [[v3(0, 3.6, 0), 34, -Math.PI / 2 - 0.22, 1.3], [v3(0, 4.2, 0), 33, -Math.PI / 2 - 0.1, 1.26], [v3(0, 3.6, 0), 32, -Math.PI / 2 + 0.3, 1.24], [v3(0, 2.8, 0), 32, -Math.PI / 2 + 0.85, 1.24], [v3(0, 5.2, 0), 37, -Math.PI / 2 - 0.25, 1.28]];
+const CAM_D = [[v3(0, 3.6, 0), 34, -Math.PI / 2 - 0.22, 1.3], [v3(0, 4.2, 0), 33, -Math.PI / 2 - 0.1, 1.26], [v3(0, 4.6, 0), 34, -Math.PI / 2 + 0.3, 1.24], [v3(0, 3.6, 0), 37, -Math.PI / 2 + 0.85, 1.24], [v3(3.6, 4.4, 0), 40, -Math.PI / 2 - 0.12, 1.28]];
 function cellTags(C, tg) {
   const L = METAL[C.Lk], R = METAL[C.Rk];
   tg.push(tag(`${L.n}판`, v3(XL - 2.3, 5.7, 0), "val"), tag(`${R.n}판`, v3(XR + 2.3, 5.7, 0), "val"));
   tg.push(tag(`${L.sol} 수용액`, v3(XL, YB + 0.5, -3.4), "dim"), tag(`${R.sol} 수용액`, v3(XR, YB + 0.5, -3.4), "dim"));
-  tg.push(tag("염다리 (KNO₃)", () => (C.bn.position.y > 0.5 ? v3(XL + 0.4, 2.6 + C.bn.position.y, 1.7 + C.bn.position.z) : v3(0, 5.75, 1.7)), "val"));
+  tg.push(tag("염다리 (KNO₃)", () => (C.bn.position.y > 0.5 || C.bn.position.x > 0.5 ? v3(C.bn.position.x + 3.4, 5.75 + C.bn.position.y, 1.7) : v3(0, 5.75, 1.7)), "val"));
 }
 function dQ(t) { return t < 28 ? 0 : smooth(29, 38.5, t); }   // 시간이 지나는 정도(0~1): 전자 0.1 mol 까지
 function buildDan() {
@@ -94,12 +94,12 @@ function buildDan() {
   ND.tg.push(tag(H`$\text{Zn} \to \text{Zn}^{2+} + 2e^-$`, win(8, 99, () => v3(XL, -1.6, -3.6)), "big"), tag(H`$\text{Cu}^{2+} + 2e^- \to \text{Cu}$`, win(8, 99, () => v3(XR, -1.6, -3.6)), "big"));
   ND.tg.push(tag("전자 e⁻ →", win(8, 40, () => v3(-4.6, WY + 1.25, 0)), "hot"), tag("← 전류", win(8, 40, () => v3(4.4, WY + 1.25, 0)), "na"));
   ND.tg.push(tag("NO₃⁻ ← 아연 쪽으로", win(18, 28, () => v3(-3.2, 3.2, 1.7)), "val"), tag("구리 쪽으로 → K⁺", win(18, 28, () => v3(3.2, 3.2, 1.7)), "val"));
-  ND.tg.push(tag("", () => (TL.t >= 28 && TL.t < 40 ? v3(0, -3.2, -4.6) : null), "big"));
+  ND.tg.push(tag("", () => (TL.t >= 28 && TL.t < 40 ? v3(XL - 3.2, WY + 4.4, 0) : null), "big"));
   ND.clock = ND.tg[ND.tg.length - 1];
 }
 function danState(t) {
   const k = dQ(t), ne = 0.1 * k, zn = ZN0 - (ne / 2) * 65.38, cu = CU0 + (ne / 2) * 63.55, cCu = 1 - ne / 2 / 0.1, cZn = 1 + ne / 2 / 0.1;
-  const br = smooth(40.5, 42.5, t), on = t >= 8.6 ? 1 : 0, E = br > 0.5 ? 0 : nernst(1.1, 2, cZn, cCu);
+  const br = smooth(40.5, 44.5, t), on = t >= 8.6 ? 1 : 0, E = br > 0.06 ? 0 : nernst(1.1, 2, cZn, cCu);
   return { k, ne, zn, cu, cCu, cZn, br, on, E, hrs: (ne * FAR) / 0.05 / 3600 };
 }
 function updDan(t, dt) {

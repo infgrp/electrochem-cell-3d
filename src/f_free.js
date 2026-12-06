@@ -58,10 +58,10 @@ function ladder(g, W, Hh, an, ca, opt = {}) {
   g.beginPath(); g.moveTo(xl - 14, yb + 10); g.lineTo(xl + 2, yb + 4); g.moveTo(xl - 14, Bm - 16); g.lineTo(xl + 2, Bm - 22); g.stroke();
   g.font = `23px ${F}`; g.fillStyle = "#dfe8f5"; g.textAlign = "left"; g.fillText(opt.title || "표준 환원 전위 (V)", 14, 28); g.font = `17px ${F}`; g.fillStyle = "#9fb3cc"; g.fillText("위로 갈수록 전자를 잘 받는다(환원되기 쉽다)", 14, 56);
   g.setLineDash([6, 6]); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2; g.beginPath(); g.moveTo(xl, Y(0)); g.lineTo(xl + xw, Y(0)); g.stroke(); g.setLineDash([]);
-  g.font = `14px ${F}`; g.fillStyle = "#9fb3cc"; g.textAlign = "left"; g.fillText("H⁺/H₂", xl + 3, Y(0) - 5); g.fillText("0.00", xl + xw + 10, Y(0) - 1);
+  g.font = `16px ${F}`; g.fillStyle = "#9fb3cc"; g.textAlign = "left"; g.fillText("H⁺/H₂", xl + 3, Y(0) - 5); g.fillText("0.00", xl + xw + 10, Y(0) + 4);
   Object.entries(METAL).forEach(([k, m]) => { const y = Y(m.E), dy = k === "Pb" ? 11 : 6, hi = k === an || k === ca, col = k === an ? COL.ox : k === ca ? COL.red : "#7c8ea4";
     g.strokeStyle = col; g.lineWidth = hi ? 5 : 3; g.beginPath(); g.moveTo(xl, y); g.lineTo(xl + xw, y); g.stroke();
-    g.font = `${hi ? "bold 20px" : "18px"} ${F}`; g.fillStyle = hi ? "#fff" : "#a9b9cc"; g.textAlign = "right"; g.fillText(`${m.n} ${k}`, xl - 14, y + dy);
+    g.font = `${hi ? "bold 20px" : "18px"} ${F}`; g.fillStyle = hi ? "#fff" : "#a9b9cc"; g.textAlign = "right"; g.fillText(`${m.n} ${k}`, xl - 22, y + dy);
     g.textAlign = "left"; g.fillStyle = col; g.fillText(fx(m.E, 2), xl + xw + 10, y + dy); });
   if (an && ca && an !== ca) { const x = xl + xw / 2, ya = Y(METAL[an].E), yc = Y(METAL[ca].E); g.strokeStyle = "#ffd24a"; g.fillStyle = "#ffd24a"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, ya - 6); g.lineTo(x, yc + 16); g.stroke(); g.beginPath(); g.moveTo(x, yc + 5); g.lineTo(x - 9, yc + 19); g.lineTo(x + 9, yc + 19); g.fill();
     const ym = clamp((ya + yc) / 2, T + 30, Bm - 30); g.font = `bold 24px ${F}`; g.textAlign = "left"; g.fillText(`${Math.abs(METAL[ca].E - METAL[an].E).toFixed(2)} V`, xl + xw + 80, ym + 4); g.font = `16px ${F}`; g.fillStyle = "#9fb3cc"; g.fillText("= 전지의 전압", xl + xw + 80, ym + 28);

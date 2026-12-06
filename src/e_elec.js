@@ -36,7 +36,7 @@ function setupE(key) {
     const sh = B.MeshBuilder.CreateCylinder("cuSh", { diameter: 0.66, height: YL - (PLY - 4) - 0.1, tessellation: 40, subdivisions: 30, updatable: true }, scene);
     const p = sh.getVerticesData(B.VertexBuffer.PositionKind); for (let k = 0; k < p.length; k += 3) { const a = Math.atan2(p[k + 2], p[k]), r = Math.hypot(p[k], p[k + 2]); if (r < 0.01) continue; const f = 1 + 0.12 * vnoise(a * 3 + 9, p[k + 1] * 4, 3) + 0.08 * vnoise(a * 9, p[k + 1] * 11, 4); p[k] *= f; p[k + 2] *= f; }
     sh.updateVerticesData(B.VertexBuffer.PositionKind, p); const nr = []; B.VertexData.ComputeNormals(p, sh.getIndices(), nr); sh.updateVerticesData(B.VertexBuffer.NormalKind, nr);
-    sh.position.set(-EX, (YL + PLY - 4) / 2 - 0.05, 0); NE.shM = solidMat("#a8401c", { e: 0.35, s: 0.4, a: 0.999 }); NE.shM.alpha = 0; sh.material = NE.shM; sh.metadata = { info: INFO.cuDep }; noGlow(sh); o.push(sh); NE.sh = sh;
+    sh.position.set(-EX, (YL + PLY - 4) / 2 - 0.05, 0); NE.shM = solidMat("#b4532a", { e: 0.12, s: 0.55, p: 30, a: 0.999 }); NE.shM.alpha = 0; sh.material = NE.shM; sh.metadata = { info: INFO.cuDep }; noGlow(sh); o.push(sh); NE.sh = sh;
     NE.ps = supply(v3(0, WY + 0.6, 0), INFO.supply, o);
     const top = PLY + 4;
     NE.wN = [NE.ps.pN, v3(NE.ps.pN.x, NE.ps.pN.y - 0.2, -1.35), v3(-EX, WY - 1.2, -0.4), v3(-EX, top, 0)]; NE.wP = [v3(EX, top, 0), v3(EX, WY - 1.2, -0.4), v3(NE.ps.pP.x, NE.ps.pP.y - 0.2, -1.35), NE.ps.pP];
@@ -71,7 +71,7 @@ function setupE(key) {
     NE.bm = bubbleMat(); NE.bub = new Balls(90, INFO.gas, { mat: NE.bm, seg: 10 }); o.push(NE.bub);
     tg.push(tag("(−)극 · 수소", v3(-EX - 2.0, yt - 0.6, 0), "hot"), tag("(+)극 · 산소", v3(EX + 2.0, yt - 0.6, 0), "hot"), tag("직류 전원", v3(8.6, YB + 3.0, -0.6), "dim"));
     NE.tH = tag("", () => (TL.t >= 21 ? v3(-EX - 2.0, yt - 1.7, 0) : null), "val"); NE.tO = tag("", () => (TL.t >= 21 ? v3(EX + 2.0, yt - 1.7, 0) : null), "val"); tg.push(NE.tH, NE.tO);
-    tg.push(tag(H`$2\text{H}_2\text{O} + 2e^- \to \text{H}_2 + 2\text{OH}^-$`, v3(-EX - 2.8, -1.0, -2.2), "big"), tag(H`$2\text{H}_2\text{O} \to \text{O}_2 + 4\text{H}^+ + 4e^-$`, v3(EX + 3.0, -1.0, -2.2), "big"));
+    tg.push(tag(H`$2\text{H}_2\text{O} + 2e^- \to \text{H}_2 + 2\text{OH}^-$`, v3(-EX - 2.6, YB + 0.6, -3.4), "big"), tag(H`$2\text{H}_2\text{O} \to \text{O}_2 + 4\text{H}^+ + 4e^-$`, v3(EX + 1.6, YB + 0.6, -3.4), "big"));
     tg.push(tag("BTB: 염기성 → 파랑", win(24, 99, () => v3(-EX - 2.1, 1.0, 0)), "dim"), tag("BTB: 산성 → 노랑", win(24, 99, () => v3(EX + 2.1, 1.0, 0)), "dim"));
   }
 }
@@ -93,7 +93,8 @@ function updElec(t, dt) {
     const vH = (ne / 2) * GV, vO = (ne / 4) * GV, hH = (vH / 50) * 6, hO = (vO / 50) * 6, yb = NE.yb, yt = NE.yt - 0.2;
     const setCol = (L, h, hex, k) => { const y1 = Math.max(yb + 0.3, yt - h); L.m.scaling.y = (y1 - yb) / (yt - yb); L.m.position.y = (yb + y1) / 2; L.set(mixC("#4cbf5a", hex, k), 0.45); };
     const kc = clamp(ne / 0.0037) ** 0.7; setCol(NE.cL, hH, "#3f6fff", kc); setCol(NE.cR, hO, "#f2d23a", kc);
-    const rise = 1.5 * clamp((hH + hO) / 7.5);   // 밀려난 용액은 위쪽 둥근 저장관으로 올라간다 NE.cM.m.scaling.y = (6.0 + rise - (yb - 0.6)) / (6.0 - (yb - 0.6)); NE.cM.m.position.y = (yb - 0.6 + 6.0 + rise) / 2;
+    const rise = 1.5 * clamp((hH + hO) / 7.5);   // 밀려난 용액은 위쪽 둥근 저장관으로 올라간다
+    NE.cM.m.scaling.y = (6.0 + rise - (yb - 0.6)) / (6.0 - (yb - 0.6)); NE.cM.m.position.y = (yb - 0.6 + 6.0 + rise) / 2;
     NE.tH.el.textContent = `수소 ${vH.toFixed(1)} mL`; NE.tO.el.textContent = `산소 ${vO.toFixed(1)} mL`;
     for (let q = 0; q < 90; q++) { const L = q < 60, x = L ? -EX : EX, top = yt - (L ? hH : hO); if (!run) { NE.bub.hide(q); continue; } const p = frac(hsh(q, 21) + WT * (0.5 + 0.3 * hsh(q, 22))), a = hsh(q, 23) * 6.28, rr0 = 0.18 + 0.32 * hsh(q, 24); NE.bub.put(q, v3(x + rr0 * Math.cos(a), lerp(yb + 0.9, top, p), rr0 * Math.sin(a) * 0.6), 0.04 + 0.03 * hsh(q, 25)); }
     NE.bub.flush();

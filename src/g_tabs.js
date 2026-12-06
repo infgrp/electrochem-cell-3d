@@ -76,7 +76,7 @@ function graphDan(t, i) {
 }
 function graphMicro(t, i) {
   const c = gCanvas(); if (!c) return; const { g, W, Hh } = c, m = miCount(t), nZ = i >= 2 ? 18 : i === 1 ? m.n : 0, nC = i >= 4 ? 18 : i === 3 ? m.n : 0, nE = i === 3 ? 2 * nC : 2 * nZ;
-  gHead(g, "원자와 전자의 장부", "내놓은 전자 수 = 받은 전자 수");
+  gHead(g, "원자와 전자의 장부", i <= 2 ? "아연이 내놓은 전자는 도선을 지나 구리판으로 간다" : i === 3 ? "구리판에서 받는 전자 수가 내놓은 전자 수를 따라간다" : "내놓은 전자 수 = 받은 전자 수");
   bars(g, W, Hh, [["Zn → Zn²⁺", nZ, COL.zn2, String(nZ)], ["내놓은 e⁻", 2 * nZ, COL.e, String(2 * nZ)], ["받은 e⁻", 2 * nC, "#2f9fd8", String(2 * nC)], ["Cu²⁺ → Cu", nC, COL.cu, String(nC)]], 0, 40, [[0, "0"], [10, "10"], [20, "20"], [30, "30"], [40, "40"]]);
 }
 function graphVolta(t, i) {
@@ -110,7 +110,7 @@ const gCard = (h = 400, note = "") => `<section class="card"><h3>그래프</h3><
 const TABS = {
   dan: { name: "① 다니엘 전지", unit: "s", build: buildDan, update: updDan, dur: 50, stages: ST_D, cam: CAM_D[0], onStage: (i) => camFit(CAM_D[i], 1200), graph: graphDan,
     ui: (t, i) => hlRows("dtab", i, (s) => s),
-    meter: (t) => { const i = stageIdx(t), s = danState(t); return i === 3 ? ["흐른 전자", `${s.ne.toFixed(3)} mol`] : i === 4 ? ["전류", s.br > 0.5 ? "0 mA" : "50 mA"] : ["전압", s.E.toFixed(2) + " V"]; },
+    meter: (t) => { const i = stageIdx(t), s = danState(t); return i === 3 ? ["흐른 전자", `${s.ne.toFixed(3)} mol`] : i === 4 ? ["전류", s.br > 0.02 ? "0 mA" : "50 mA"] : ["전압", s.E.toFixed(2) + " V"]; },
     panel: () => `<section class="card"><h2>다니엘 전지</h2>
       <p>산화 환원 반응에서 오가는 전자를 도선으로 흐르게 하면 <b>화학 에너지가 전기 에너지</b>로 바뀐다. 아연과 구리를 서로 다른 용액에 넣고 염다리로 이은 다니엘 전지로 이 과정을 본다.</p>${lg([[METAL.Zn.col, "아연"], [COL.cu, "구리"], [COL.e, "전자"], [COL.cur, "전류"], [COL.k, "K⁺"], [COL.no3, "NO₃⁻"]])}</section>
       ${gCard()}
@@ -185,7 +185,7 @@ const TABS = {
       ${eqCard("식", [[H`Q = It`, "전하량(C) = 전류(A) × 시간(s)"], [H`n(e^-) = \frac{Q}{F},\quad F \approx 96500\ \text{C/mol}`, "전자 1 mol의 전하량이 패러데이 상수"], [H`2\text{H}_2\text{O} \to 2\text{H}_2 + \text{O}_2`, "물의 전기 분해 전체 반응. 전자 4 mol이 흐르면 수소 2 mol, 산소 1 mol"], [H`\text{CuCl}_2 \to \text{Cu} + \text{Cl}_2`, "염화 구리(II) 수용액의 전기 분해"]])}
       <section class="card"><h3>관련된 사실</h3>
         ${fact("패러데이 (1834)", "패러데이는 전기 분해로 생기는 물질의 양이 흐른 전하량에 비례한다는 법칙을 찾았다. 전극(electrode), 양극(anode), 음극(cathode), 이온(ion)이라는 말도 그가 휴얼과 함께 만들었다.")}
-        ${fact("알루미늄은 전기로 만든다", "알루미늄은 산화 알루미늄을 빙정석에 녹여 전기 분해해서 얻는다(홀–에루 공정, 1886). 그 전에는 금보다 비쌌지만 이 방법 덕분에 흔한 금속이 되었다. 지금도 세계 전력의 몇 퍼센트가 알루미늄 생산에 쓰인다.")}
+        ${fact("알루미늄은 전기로 만든다", "알루미늄은 산화 알루미늄을 빙정석에 녹여 전기 분해해서 얻는다(홀–에루 공정, 1886). 그 전에는 은보다 귀한 금속이었지만 이 방법 덕분에 값싸고 흔한 금속이 되었다. 지금도 세계 전력의 몇 퍼센트가 알루미늄 생산에 쓰인다.")}
         ${fact("수소 연료와 물의 전기 분해", "태양광·풍력의 전기로 물을 전기 분해하면 이산화 탄소를 내지 않고 수소를 만들 수 있다(그린 수소). 수소 연료 전지는 거꾸로 수소와 산소로 전기를 만든다.")}
         ${fact("염소 기체는 위험하다", "염소는 독성이 강한 기체로 제1차 세계 대전에서 독가스로 쓰이기도 했다. 학교에서 염화 구리(II) 수용액을 전기 분해할 때는 환기가 잘 되는 곳에서 짧게 하고 냄새를 직접 맡지 않는다.")}
       </section>

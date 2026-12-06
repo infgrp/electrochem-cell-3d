@@ -49,18 +49,19 @@ function buildMicro() {
   tg.push(tag(H`$\text{Cu}^{2+} + 2e^- \to \text{Cu}$`, () => (NMi.z === "cu" && NMi.mic > 0.5 ? MI_C.cu.add(v3(-2.0, 0.55, -0.4)) : null), "big"));
   NMi.tC = tag(H`$\text{Cu}^{2+}$`, () => null, "hot"); NMi.tS = tag(H`$\text{SO}_4^{2-}$ (그대로)`, () => null, "val"); NMi.tE2 = tag("도선에서 온 전자 ↓", () => (NMi.z === "cu" && NMi.mic > 0.5 ? MI_C.cu.add(v3(-0.55, 1.05, -0.4)) : null), "hot"); tg.push(NMi.tC, NMi.tS, NMi.tE2);
   tg.push(tag(H`$\text{K}^+$ → 구리 쪽으로`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(0.35, 0.5, -0.2)) : null), "k"), tag(H`아연 쪽으로 ← $\text{NO}_3^-$`, () => (NMi.z === "br" && NMi.mic > 0.5 ? MI_C.br.add(v3(-0.7, -0.62, -0.2)) : null), "hot"));
-  tg.push(tag(H`$\text{Zn} + \text{Cu}^{2+} \to \text{Zn}^{2+} + \text{Cu}$`, win(48, 99, () => v3(0, WY + 6.2, 0)), "big"));
+  tg.push(tag(H`$\text{Zn} + \text{Cu}^{2+} \to \text{Zn}^{2+} + \text{Cu}$`, win(48, 99, () => v3(0, YB - 0.2, -6.2)), "big"));
   NMi.z = null; NMi.dv = null;
 }
 // 카메라: 반지름을 로그로 보간해 쑥 들어간다
 function diveTo(c, ms) { camTw = null; NMi.dv = { t: 0, d: ms / 1000, f: { tg: camera.target.clone(), r: camera.radius, a: camera.alpha, b: camera.beta }, to: { tg: c[0].clone(), r: c[1] > 6 ? fitR(c[1]) : c[1], a: c[2], b: c[3] } }; }
 function stepDive(dt) {
   const d = NMi.dv; if (!d) return; d.t += dt; const k = smooth(0, 1, d.t / d.d), kr = Math.log(d.to.r / d.f.r);
-  const kt = d.to.r < d.f.r ? Math.min(1, k * 1.6) : Math.max(0, k * 1.6 - 0.6);   // 들어갈 때는 목표를 먼저 맞추고, 나올 때는 나중에 맞춘다
-  camera.target = V.Lerp(d.f.tg, d.to.tg, kt); camera.radius = d.f.r * Math.exp(kr * k); camera.alpha = lerp(d.f.a, d.to.a, k); camera.beta = lerp(d.f.b, d.to.b, k);
+  const hop = d.f.r < 6 && d.to.r < 6 && V.Distance(d.f.tg, d.to.tg) > 1;   // 확대 화면끼리 옮길 때는 판을 뚫고 지나가지 않도록 한 번 빠져나왔다 들어간다
+  const kt = hop ? k : d.to.r < d.f.r ? Math.min(1, k * 1.6) : Math.max(0, k * 1.6 - 0.6);   // 들어갈 때는 목표를 먼저 맞추고, 나올 때는 나중에 맞춘다
+  camera.target = V.Lerp(d.f.tg, d.to.tg, kt); camera.radius = d.f.r * Math.exp(kr * k) * (hop ? 1 + 5 * Math.sin(Math.PI * k) : 1); camera.alpha = lerp(d.f.a, d.to.a, k); camera.beta = lerp(d.f.b, d.to.b, k);
   if (d.t >= d.d) NMi.dv = null;
 }
-function miCount(t) { const i = stageIdx(t), tau = t - ST_MI[i].t0, z = ST_MI[i].z; let n = 0; if (z === "zn" || z === "cu") for (let e = 0; e < 18; e++) if (tau >= 2.4 + e * 0.5 + (z === "cu" ? 2.6 : 0)) n++; return { z, n }; }
+function miCount(t) { const i = stageIdx(t), tau = t - ST_MI[i].t0, z = ST_MI[i].z; let n = 0; if (z === "zn" || z === "cu") for (let e = 0; e < 18; e++) if (tau >= 2.4 + e * (z === "cu" ? 0.4 : 0.5) + (z === "cu" ? 2.6 : 0)) n++; return { z, n }; }
 function updMicro(t, dt) {
   WT += dt; stepDive(dt); const C = NMi.C, i = stageIdx(t), st = ST_MI[i], tau = t - st.t0;
   NMi.z = st.z; const mic = st.z && st.z !== "wire" ? 1 - smooth(5.2, 9, camera.radius) : 0; NMi.mic = mic;
@@ -84,7 +85,7 @@ function updMicro(t, dt) {
   const cOn = st.z === "cu"; NMi.cA.show(cOn); NMi.cIon.show(cOn); NMi.so4.show(cOn);
   let tc = null;
   if (cOn) {
-    NMi.cEv.forEach((p, e) => { const t0 = 2.4 + e * 0.5, u = (tau - t0) / 2.6; let q;
+    NMi.cEv.forEach((p, e) => { const t0 = 2.4 + e * 0.4, u = (tau - t0) / 2.6; let q;
       if (u < -1.2) { NMi.cIon.hide(e); } else if (u < 1) { const w = smooth(-1.2, 1, u), st0 = p.add(v3(0.5 * Math.sin(e * 2.3), 0.35 * Math.cos(e * 1.3), -1.5)); q = V.Lerp(st0, p, w).add(v3(0.04 * Math.sin(WT * 2 + e), 0.04 * Math.cos(WT * 1.7 + e), 0)); NMi.cIon.put(e, q, RA * 0.57, COL.cu2); if (e === 2 && u < 0.9) tc = q.add(v3(0, 0.15, 0)); }
       else NMi.cIon.put(e, p, RA * lerp(0.57, 0.98, smooth(1, 1.35, u)), mixC(COL.cu2, COL.cu, smooth(1, 1.3, u)).asArray());
       [0, 1].forEach((k) => { const ue = (u + 0.9) / 1.9, top = v3(p.x + (k - 0.5) * 0.3, MI_C.cu.y + 1.15, p.z + 0.3); if (ue > 0 && ue < 1) NMi.el.put(2 * e + k, V.Lerp(top, p.add(v3((k - 0.5) * 0.09, 0.05, 0.08)), smooth(0, 1, ue)), 0.036, "#ffffff"); else NMi.el.hide(2 * e + k); });
